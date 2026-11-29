@@ -1,0 +1,41 @@
+/* ThyWord — globals.css */
+:root {
+  --teal: #0F4C4A;
+  --marigold: #F2A900;
+  --white: #FFFFFF;
+  --ink: #14201F;
+  --mint: #E3F1EE;
+  --alert: #B3261E;
+  --font: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; line-height: 1.5; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--white);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select { font: inherit; }
+
+a { color: var(--teal); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

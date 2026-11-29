@@ -1,0 +1,22 @@
+# Start with:  docker compose up --build
+# The app must start and show its main screen with NO keys and NO .env file.
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - "SARVAM_API_KEY=${SARVAM_API_KEY:-}"
+      - "SARVAM_STT_MODEL=${SARVAM_STT_MODEL:-saaras:v4}"
+      - "SARVAM_TTS_MODEL=${SARVAM_TTS_MODEL:-bulbul:v3}"
+      - "SARVAM_TTS_SPEAKER=${SARVAM_TTS_SPEAKER:-shubh}"
+      - "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
+      - "GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}"
+      - "PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}"
+      - "DATA_DIR=/app/data"
+    volumes:
+      - thyword-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  thyword-data:
