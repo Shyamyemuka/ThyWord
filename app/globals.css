@@ -28,8 +28,9 @@
   --alert: #B3261E;
   --muted: #64748B;
   --border: rgba(148, 163, 184, 0.38);
-  --font: "DM Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, sans-serif;
+  --font: "Inter", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Inter", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
 
   /* Clear Glassmorphism tokens (cube-pod-web style) */
   --glass-bg: rgba(255, 255, 255, 0.56);
@@ -1040,7 +1041,7 @@ html.dark .shade-3 {
   max-width: 100%;
   margin: 0;
   min-height: calc(100vh - 64px);
-  padding: 36px 28px 250px;
+  padding: 44px 28px 250px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1086,6 +1087,9 @@ html.dark .shade-3 {
 }
 
 .hero-title .highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
   background: var(--highlight-bg);
   color: var(--highlight-fg);
   padding: 0 10px;
