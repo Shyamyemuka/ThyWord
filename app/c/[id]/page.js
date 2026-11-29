@@ -1,6 +1,7 @@
 // app/c/[id]/page.js
 import "../../globals.css";
 import { readOnly } from "../../../lib/store.js";
+import Navbar from "../../../components/Navbar.js";
 import WorkCard from "../../../components/WorkCard.js";
 import ReferenceList from "../../../components/ReferenceList.js";
 import DeleteCardButton from "../../../components/DeleteCardButton.js";
@@ -27,31 +28,29 @@ export default async function CardPage({ params }) {
 
   if (!data) {
     return (
-      <main className="page-shell">
-        <header className="app-header">
-          <h1 className="brand-title"><a href="/">ThyWord</a></h1>
-        </header>
-        <section className="card-panel">
-          <h2 className="panel-title">We could not find this card.</h2>
-          <a href="/" className="btn btn-primary">Go to home page</a>
-        </section>
-      </main>
+      <>
+        <Navbar />
+        <main className="page-shell">
+          <section className="card-panel">
+            <h2 className="panel-title">We could not find this card.</h2>
+            <a href="/" className="btn btn-primary">Go to home page</a>
+          </section>
+        </main>
+      </>
     );
   }
 
   const { card, references } = data;
 
   return (
-    <main className="page-shell">
-      <header className="app-header">
-        <h1 className="brand-title"><a href="/">ThyWord</a></h1>
-      </header>
-
-      <WorkCard
-        card={card}
-        referenceCount={references.length}
-        publicBaseUrl={publicBaseUrl}
-      />
+    <>
+      <Navbar />
+      <main className="page-shell">
+        <WorkCard
+          card={card}
+          referenceCount={references.length}
+          publicBaseUrl={publicBaseUrl}
+        />
 
       <div className="btn-row">
         <a href={`tel:+91${card.phone}`} className="btn btn-primary">
@@ -76,5 +75,6 @@ export default async function CardPage({ params }) {
         <DeleteCardButton cardId={card.id} />
       </div>
     </main>
+    </>
   );
 }
