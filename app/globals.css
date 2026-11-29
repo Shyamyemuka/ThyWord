@@ -669,3 +669,447 @@ a:hover { text-decoration: underline; }
     align-items: flex-start;
   }
 }
+
+
+/* ============================================
+   Navbar
+   ============================================ */
+.site-nav-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-nav {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.nav-brand:hover { text-decoration: none; }
+
+.nav-brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--teal);
+  color: var(--white);
+  border-radius: 8px;
+}
+
+.nav-brand-text {
+  letter-spacing: -0.01em;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  border-radius: 8px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-link:hover {
+  background: var(--mint);
+  color: var(--teal);
+  text-decoration: none;
+}
+
+.nav-link.is-active {
+  background: var(--mint);
+  color: var(--teal);
+}
+
+/* ============================================
+   Landing page
+   ============================================ */
+.landing-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.hero-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 24px;
+}
+
+.hero-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: var(--mint);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.hero-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--teal);
+  letter-spacing: -0.02em;
+  max-width: 540px;
+}
+
+.hero-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 520px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-link:hover {
+  color: var(--teal);
+}
+
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-heading {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--teal);
+  letter-spacing: -0.01em;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 520px) {
+  .steps-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.feature-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mint);
+  border-radius: 10px;
+  color: var(--teal);
+}
+
+.feature-step {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.feature-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.feature-desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.audience-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .audience-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.btn-lg {
+  padding: 14px 24px;
+  font-size: 1.05rem;
+  gap: 8px;
+  border-radius: 12px;
+}
+
+/* ============================================
+   StepBar (create flow)
+   ============================================ */
+.studio-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.path-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.path-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: monospace;
+  color: var(--teal);
+  background: var(--mint);
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.step-counter {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.step-bar {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+}
+
+.step-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-dot {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--mint);
+  color: var(--muted);
+  border: 2px solid var(--border);
+}
+
+.step-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+
+.step-item.is-current .step-dot {
+  background: var(--teal);
+  color: var(--white);
+  border-color: var(--teal);
+}
+
+.step-item.is-current .step-label {
+  color: var(--teal);
+}
+
+.step-item.is-done .step-dot {
+  background: var(--marigold);
+  color: var(--ink);
+  border-color: var(--marigold);
+}
+
+.step-item.is-done .step-label {
+  color: var(--ink);
+}
+
+/* ============================================
+   Status page
+   ============================================ */
+.status-desc {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.section-sub-heading {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.status-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.status-row:last-child {
+  border-bottom: none;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+
+.status-row.is-ok .status-dot {
+  background: #22c55e;
+}
+
+.status-row.is-warn .status-dot {
+  background: var(--marigold);
+}
+
+.status-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  flex: 1;
+}
+
+.status-value {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.status-row.is-ok .status-value {
+  color: #16a34a;
+}
+
+.status-row.is-warn .status-value {
+  color: var(--marigold);
+}
+
+.status-hint {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.status-hint code {
+  font-size: 0.85em;
+  background: var(--mint);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.status-link-row {
+  display: block;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: monospace;
+}
+
+.status-link-row:last-child {
+  border-bottom: none;
+}
+
+/* ============================================
+   Flow stage & misc overrides
+   ============================================ */
+.flow-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mic-guide {
+  background: var(--mint);
+  border-color: var(--marigold);
+}
+
+.type-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}

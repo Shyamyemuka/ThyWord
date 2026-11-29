@@ -1,461 +1,124 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import "./globals.css";
-import { MAX_INTRO_SECONDS, MIN_VOICED_SECONDS, SILENCE_STOP_SECONDS, MAX_RECORD_TRIES } from "../lib/config.js";
-import { WELCOME, ERROR_MESSAGES, t } from "../lib/i18n.js";
-import { hasSpeechRecognition, speakWithFallback } from "../lib/speech-browser.js";
+import Navbar from "../components/Navbar.js";
 import ProviderBanner from "../components/ProviderBanner.js";
-import LanguageTiles from "../components/LanguageTiles.js";
-import Recorder from "../components/Recorder.js";
-import { SingleFieldPrompt, FullTypedForm } from "../components/FieldEditor.js";
-import ReadBack from "../components/ReadBack.js";
-import WorkCard from "../components/WorkCard.js";
 
-const SAMPLES = [
-  {
-    id: "A",
-    label: "Sample A (Hindi-English)",
-    languageCode: "hi-IN",
-    text: "Mera naam Kavita hai, 8 saal se North aur South Indian khana banati hoon, subah 7 se 11 Indiranagar mein free hoon, 5000 nahi 6000 rupaye mahina.",
-  },
-  {
-    id: "B",
-    label: "Sample B (Telugu-English)",
-    languageCode: "te-IN",
-    text: "Na peru Lakshmi, nenu 10 ella nunchi tailoring chesthunna, udayam 9 nundi 1 varaku free, Rajampet lo, nelaku 7000 rupayalu.",
-  },
-  {
-    id: "C",
-    label: "Sample C (Missing fields)",
-    languageCode: "hi-IN",
-    text: "Mera naam Sunita, driver hoon, das saal ka experience, pandrah hazaar rupaye mahina, Hebbal mein, shaam ko free.",
-  },
-];
-
-export default function HomePage() {
+export default function LandingPage() {
   const [config, setConfig] = useState(null);
-  const [selectedLang, setSelectedLang] = useState("");
-  const [detectedLang, setDetectedLang] = useState("hi-IN");
-  const [state, setState] = useState("idle");
-  const [transcript, setTranscript] = useState("");
-  const [typedTranscript, setTypedTranscript] = useState("");
-  const [showTypeBox, setShowTypeBox] = useState(false);
-  const [fields, setFields] = useState({});
-  const [pendingFields, setPendingFields] = useState([]);
-  const [fixingKey, setFixingKey] = useState(null);
-  const [recordTries, setRecordTries] = useState(0);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [micBlocked, setMicBlocked] = useState(false);
-  const [speechUnavailable, setSpeechUnavailable] = useState(false);
-  const [createdCard, setCreatedCard] = useState(null);
 
   useEffect(() => {
     fetch("/api/config")
       .then((r) => r.json())
       .then((d) => {
-        if (d.ok) {
-          setConfig(d);
-          if (!d.providers?.sarvam && !hasSpeechRecognition()) {
-            setSpeechUnavailable(true);
-            setShowTypeBox(true);
-            setErrorMsg(ERROR_MESSAGES.no_speech);
-          }
-        }
+        if (d.ok) setConfig(d);
       })
       .catch(() => {});
   }, []);
 
-  const activeLang = selectedLang || detectedLang || "hi-IN";
-  const useSarvamStt = Boolean(config?.providers?.sarvam);
-  const welcomeText = t(WELCOME, selectedLang || "en");
-
-  const speak = useCallback(
-    (text) => {
-      speakWithFallback(text, activeLang, { useSarvam: Boolean(config?.providers?.sarvam) });
-    },
-    [activeLang, config]
-  );
-
-  const runExtraction = useCallback(async (text, lang) => {
-    setState("extracting");
-    setErrorMsg("");
-    try {
-      const res = await fetch("/api/extract", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript: text, languageCode: lang || "hi-IN" }),
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        setState("typed_form");
-        return;
-      }
-      setFields(data.fields || {});
-      const queue = [
-        ...(data.missing || []).map((k) => ({ key: k, lowConfidence: false })),
-        ...(data.lowConfidence || []).map((k) => ({ key: k, lowConfidence: true })),
-      ];
-      if (queue.length > 0) {
-        setPendingFields(queue);
-        setState("asking_missing");
-      } else {
-        setState("readback");
-      }
-    } catch {
-      setErrorMsg(ERROR_MESSAGES.offline);
-      setState("idle");
-    }
-  }, []);
-
-  const handleRecordComplete = async ({ blob, transcript: browserTranscript }) => {
-    setState("transcribing");
-    setErrorMsg("");
-    let finalTranscript = browserTranscript || "";
-    let lang = selectedLang || "hi-IN";
-
-    if (useSarvamStt) {
-      try {
-        const form = new FormData();
-        form.append("file", blob, "intro.webm");
-        form.append("languageCode", selectedLang || "unknown");
-        const res = await fetch("/api/stt", { method: "POST", body: form });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.ok && data.transcript) {
-            finalTranscript = data.transcript;
-            if (data.languageCode && data.languageCode !== "unknown") {
-              lang = data.languageCode;
-              setDetectedLang(lang);
-            }
-          }
-        }
-      } catch {
-        // Fall back to browser transcript if any
-      }
-    }
-
-    if (!finalTranscript.trim()) {
-      const nextTries = recordTries + 1;
-      setRecordTries(nextTries);
-      setErrorMsg(ERROR_MESSAGES.too_short);
-      speak(ERROR_MESSAGES.too_short);
-      if (nextTries >= MAX_RECORD_TRIES) {
-        setState("typed_form");
-      } else {
-        setState("idle");
-      }
-      return;
-    }
-
-    setTranscript(finalTranscript.trim());
-    await runExtraction(finalTranscript.trim(), lang);
-  };
-
-  const handleRecordError = (code) => {
-    if (code === "mic_blocked") {
-      setMicBlocked(true);
-      setErrorMsg(ERROR_MESSAGES.mic_blocked);
-      speak(ERROR_MESSAGES.mic_blocked);
-      setState("typed_form");
-      return;
-    }
-    const nextTries = recordTries + 1;
-    setRecordTries(nextTries);
-    setErrorMsg(ERROR_MESSAGES.too_short);
-    speak(ERROR_MESSAGES.too_short);
-    if (nextTries >= MAX_RECORD_TRIES) {
-      setState("typed_form");
-    } else {
-      setState("idle");
-    }
-  };
-
-  const handleTypedTranscriptSubmit = async (e) => {
-    e.preventDefault();
-    const text = typedTranscript.trim();
-    if (!text) return;
-    setTranscript(text);
-    await runExtraction(text, selectedLang || "hi-IN");
-  };
-
-  const handleFieldSaved = (key, value) => {
-    const updated = { ...fields, [key]: value };
-    setFields(updated);
-
-    if (state === "fixing") {
-      setFixingKey(null);
-      setState("readback");
-      return;
-    }
-
-    const rest = pendingFields.slice(1);
-    setPendingFields(rest);
-    if (rest.length === 0) {
-      setState("readback");
-    }
-  };
-
-  const createCard = async (cardFields) => {
-    setState("creating");
-    setErrorMsg("");
-    try {
-      const payload = {
-        ...cardFields,
-        languageCode: activeLang,
-        transcript: transcript || typedTranscript || "Voice profile",
-      };
-      const res = await fetch("/api/cards", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        setErrorMsg(data.message || "Could not create card.");
-        setState("readback");
-        return;
-      }
-      if (typeof window !== "undefined" && data.deleteToken) {
-        localStorage.setItem(`thyword_delete_${data.id}`, data.deleteToken);
-      }
-      setCreatedCard({ id: data.id, ...payload, cardPath: data.cardPath });
-      speak("Your card is ready.");
-      setState("done");
-    } catch {
-      setErrorMsg(ERROR_MESSAGES.offline);
-      setState("readback");
-    }
-  };
-
-  const resetFlow = () => {
-    setState("idle");
-    setTranscript("");
-    setTypedTranscript("");
-    setFields({});
-    setPendingFields([]);
-    setFixingKey(null);
-    setRecordTries(0);
-    setErrorMsg("");
-    setCreatedCard(null);
-  };
-
   return (
-    <main className="page-shell">
-      <header className="app-header">
-        <h1 className="brand-title">ThyWord</h1>
-        <ProviderBanner config={config} />
-      </header>
+    <>
+      <Navbar />
+      <main className="landing-shell">
+        <section className="hero-section">
+          <div className="hero-badge">Voice-first &middot; Zero commissions &middot; Free to use</div>
+          <h1 className="hero-title">
+            Speak in your language. Get your work card in seconds.
+          </h1>
+          <p className="hero-subtitle">
+            A simple voice tool for home cooks, drivers, tailors, and domestic helpers.
+            Speak for 30 seconds and get a bilingual digital visiting card with a QR code
+            and phone-verified spoken references.
+          </p>
 
-      {errorMsg && (
-        <div className="alert-box" role="alert">
-          <p>{errorMsg}</p>
-          <button type="button" className="btn btn-small" onClick={() => speak(errorMsg)}>
-            Replay
-          </button>
-        </div>
-      )}
-
-      {micBlocked && (
-        <div className="card-panel mic-guide">
-          <p><strong>How to allow the microphone:</strong></p>
-          <p>Tap the lock or tune icon in your browser address bar, set Microphone to Allow, then reload this page.</p>
-        </div>
-      )}
-
-      {(state === "idle" || state === "recording") && (
-        <section className="home-stage">
-          <LanguageTiles
-            selected={selectedLang}
-            onSelect={setSelectedLang}
-            showAutoHint={!useSarvamStt}
-          />
-
-          <div className="prompt-row">
-            <p className="welcome-text">{welcomeText}</p>
-            <button type="button" className="btn btn-small" onClick={() => speak(welcomeText)}>
-              Replay
-            </button>
+          <div className="hero-actions">
+            <a href="/create" className="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <span>Create Your Work Card</span>
+            </a>
+            <a href="/create?sample=A" className="btn btn-secondary btn-lg">
+              Try Sample Demo
+            </a>
           </div>
 
-          <Recorder
-            maxSeconds={config?.limits?.maxIntroSeconds || MAX_INTRO_SECONDS}
-            minVoicedSeconds={config?.limits?.minVoicedSeconds || MIN_VOICED_SECONDS}
-            silenceStopSeconds={SILENCE_STOP_SECONDS}
-            languageCode={selectedLang || "hi-IN"}
-            useBrowserStt={!useSarvamStt}
-            label="Tap the mic and speak"
-            onStart={() => {
-              setState("recording");
-              setErrorMsg("");
-              setTranscript("");
-            }}
-            onInterimTranscript={(txt) => setTranscript(txt)}
-            onComplete={handleRecordComplete}
-            onError={handleRecordError}
-          />
-
-          {transcript && state === "recording" && (
-            <p className="live-transcript">&ldquo;{transcript}&rdquo;</p>
-          )}
-
-          <div className="type-toggle">
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => setShowTypeBox((v) => !v)}
-            >
-              {showTypeBox ? "Hide text box" : "Type instead"}
-            </button>
+          <div className="hero-status">
+            <ProviderBanner config={config} />
+            <a href="/status" className="status-link">Check system status &rarr;</a>
           </div>
+        </section>
 
-          {(showTypeBox || speechUnavailable) && (
-            <form onSubmit={handleTypedTranscriptSubmit} className="card-panel field-form">
-              <label>
-                Type what you do (or paste a transcript)
-                <textarea
-                  rows={3}
-                  placeholder="e.g. Mera naam Kavita hai, 8 saal se khana banati hoon..."
-                  value={typedTranscript}
-                  onChange={(e) => setTypedTranscript(e.target.value)}
-                />
-              </label>
-              <button type="submit" className="btn btn-primary">
-                Find details
-              </button>
-            </form>
-          )}
+        <section id="how-it-works" className="section-block">
+          <h2 className="section-heading">How ThyWord works</h2>
+          <div className="steps-grid">
+            <div className="feature-card">
+              <div className="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </svg>
+              </div>
+              <span className="feature-step">Step 1 &middot; /create</span>
+              <h3 className="feature-title">Speak for 30 seconds</h3>
+              <p className="feature-desc">
+                Tap one mic button and speak naturally in Hindi, Telugu, Tamil, Kannada, or English. No forms to fill.
+              </p>
+            </div>
 
-          <div className="sample-bar">
-            <p className="lang-hint">Try a sample without a mic:</p>
-            <div className="sample-buttons">
-              {SAMPLES.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className="btn btn-small"
-                  onClick={async () => {
-                    setSelectedLang(s.languageCode);
-                    setDetectedLang(s.languageCode);
-                    setTranscript(s.text);
-                    await runExtraction(s.text, s.languageCode);
-                  }}
-                >
-                  {s.label}
-                </button>
-              ))}
+            <div className="feature-card">
+              <div className="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <span className="feature-step">Step 2 &middot; Voice check</span>
+              <h3 className="feature-title">Hear &amp; confirm</h3>
+              <p className="feature-desc">
+                ThyWord extracts your skills, area, timings, and pay, then reads them back so you can confirm by voice.
+              </p>
+            </div>
+
+            <div className="feature-card">
+              <div className="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                  <path d="M14 14h3v3h-3z" />
+                  <path d="M20 14v7h-7" />
+                </svg>
+              </div>
+              <span className="feature-step">Step 3 &middot; /c/[id]</span>
+              <h3 className="feature-title">Share card &amp; references</h3>
+              <p className="feature-desc">
+                Download your bilingual PNG card with a QR code. Past employers add 15-second phone-verified spoken references.
+              </p>
             </div>
           </div>
         </section>
-      )}
 
-      {state === "transcribing" && (
-        <section className="status-stage card-panel">
-          <div className="spinner" aria-hidden="true" />
-          <p className="status-text">Listening to your words</p>
-        </section>
-      )}
-
-      {state === "extracting" && (
-        <section className="status-stage card-panel">
-          <div className="spinner" aria-hidden="true" />
-          <p className="status-text">Finding the details</p>
-          {transcript && <p className="transcript-preview">&ldquo;{transcript}&rdquo;</p>}
-        </section>
-      )}
-
-      {state === "asking_missing" && pendingFields[0] && (
-        <section className="flow-stage">
-          {transcript && <p className="transcript-preview">&ldquo;{transcript}&rdquo;</p>}
-          <SingleFieldPrompt
-            key={pendingFields[0].key}
-            fieldKey={pendingFields[0].key}
-            currentValue={fields[pendingFields[0].key]}
-            lowConfidence={pendingFields[0].lowConfidence}
-            languageCode={activeLang}
-            useSarvamStt={useSarvamStt}
-            onSave={handleFieldSaved}
-            onSpeak={speak}
-          />
-        </section>
-      )}
-
-      {state === "readback" && (
-        <section className="flow-stage">
-          <ReadBack
-            fields={fields}
-            languageCode={activeLang}
-            useSarvamStt={useSarvamStt}
-            onConfirm={() => createCard(fields)}
-            onFixField={(key) => {
-              setFixingKey(key);
-              setState("fixing");
-            }}
-            onSpeak={speak}
-          />
-        </section>
-      )}
-
-      {state === "fixing" && fixingKey && (
-        <section className="flow-stage">
-          <SingleFieldPrompt
-            key={`fix-${fixingKey}`}
-            fieldKey={fixingKey}
-            currentValue={fields[fixingKey]}
-            languageCode={activeLang}
-            useSarvamStt={useSarvamStt}
-            onSave={handleFieldSaved}
-            onCancel={() => {
-              setFixingKey(null);
-              setState("readback");
-            }}
-            onSpeak={speak}
-          />
-        </section>
-      )}
-
-      {state === "typed_form" && (
-        <section className="flow-stage">
-          <FullTypedForm
-            initialFields={fields}
-            languageCode={activeLang}
-            onSubmit={(validated) => {
-              setFields(validated);
-              setState("readback");
-            }}
-            onBack={() => setState("idle")}
-          />
-        </section>
-      )}
-
-      {state === "creating" && (
-        <section className="status-stage card-panel">
-          <div className="spinner" aria-hidden="true" />
-          <p className="status-text">Creating your card</p>
-        </section>
-      )}
-
-      {state === "done" && createdCard && (
-        <section className="flow-stage">
-          <div className="prompt-row">
-            <h2 className="panel-title">Your card is ready.</h2>
-            <button type="button" className="btn btn-small" onClick={() => speak("Your card is ready.")}>
-              Replay
-            </button>
-          </div>
-          <WorkCard
-            card={createdCard}
-            referenceCount={0}
-            publicBaseUrl={config?.publicBaseUrl || ""}
-            showOpenLink
-          />
-          <div className="btn-row">
-            <button type="button" className="btn btn-secondary" onClick={resetFlow}>
-              Create another card
-            </button>
+        <section className="section-block">
+          <div className="audience-grid">
+            <div className="feature-card">
+              <h3 className="feature-title">For workers</h3>
+              <p className="feature-desc">
+                Carry your own reputation across neighbourhoods without paying commissions or typing an English profile.
+              </p>
+            </div>
+            <div className="feature-card">
+              <h3 className="feature-title">For families</h3>
+              <p className="feature-desc">
+                See skills, timings, and pay at a glance, and hear a real neighbour speak about the worker before calling.
+              </p>
+            </div>
           </div>
         </section>
-      )}
-    </main>
+      </main>
+    </>
   );
 }

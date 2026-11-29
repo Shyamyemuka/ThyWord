@@ -46,6 +46,7 @@ export default function Recorder({
   const statsRef = useRef({
     startTime: 0,
     voicedMs: 0,
+    peakRms: 0,
     rmsSum: 0,
     rmsCount: 0,
     lastActiveTime: 0,
@@ -114,6 +115,7 @@ export default function Recorder({
     statsRef.current = {
       startTime: now,
       voicedMs: 0,
+      peakRms: 0,
       rmsSum: 0,
       rmsCount: 0,
       lastActiveTime: now,
@@ -140,13 +142,14 @@ export default function Recorder({
     recorder.onstop = () => {
       const elapsedS = Math.round((performance.now() - statsRef.current.startTime) / 1000);
       const voicedS = statsRef.current.voicedMs / 1000;
-      const avgRms = statsRef.current.rmsCount > 0 ? statsRef.current.rmsSum / statsRef.current.rmsCount : 0;
+      const peakRms = statsRef.current.peakRms;
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || "audio/webm" });
       const transcript = statsRef.current.transcript;
 
       cleanup();
 
-      if (voicedS < minVoicedSeconds || avgRms < SILENCE_RMS) {
+      // Reject only if genuinely silent or shorter than minimum voiced duration
+      if ((voicedS < minVoicedSeconds && !transcript.trim()) || (peakRms < 0.004 && !transcript.trim())) {
         onError?.("too_short", { durationS: elapsedS, voicedS });
         return;
       }
@@ -176,13 +179,15 @@ export default function Recorder({
         statsRef.current.lastFrameTime = frameNow;
         statsRef.current.rmsSum += rms;
         statsRef.current.rmsCount += 1;
+        if (rms > statsRef.current.peakRms) statsRef.current.peakRms = rms;
 
-        if (rms >= SILENCE_RMS) {
+        const speechFloor = Math.min(SILENCE_RMS, 0.006);
+        if (rms >= speechFloor) {
           statsRef.current.voicedMs += dt;
           statsRef.current.lastActiveTime = frameNow;
         }
 
-        setLevel(Math.min(1, rms * 8));
+        setLevel(Math.min(1, rms * 10));
 
         const elapsedMs = frameNow - statsRef.current.startTime;
         const silentMs = frameNow - statsRef.current.lastActiveTime;
