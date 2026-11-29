@@ -824,9 +824,9 @@ a:hover { text-decoration: underline; }
 }
 
 /* ============================================
-   Background Floating Shades (behind glassmorphism, no wave video)
+   Global GradientMesh Backdrop (subtle opacity, never overshadows text or crowd)
    ============================================ */
-.bg-shades-wrapper {
+.gradient-mesh-backdrop {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -834,72 +834,12 @@ a:hover { text-decoration: underline; }
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
 }
 
-.floating-shade {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  pointer-events: none;
-  opacity: 0.18;
-  transition: opacity 0.5s ease, background 0.5s ease;
-}
-
-html.dark .floating-shade {
-  opacity: 0.35;
-  filter: blur(90px);
-}
-
-.shade-1 {
-  width: 550px;
-  height: 550px;
-  background: radial-gradient(circle, #0F172A 0%, rgba(15, 23, 42, 0) 70%);
-  top: -100px;
-  left: 20%;
-  animation: bg-float-1 38s ease-in-out infinite alternate;
-}
-
-.shade-2 {
-  width: 480px;
-  height: 480px;
-  background: radial-gradient(circle, #334155 0%, rgba(51, 65, 85, 0) 70%);
-  top: 35%;
-  right: 15%;
-  animation: bg-float-2 44s ease-in-out infinite alternate;
-}
-
-.shade-3 {
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, #020617 0%, rgba(2, 6, 23, 0) 70%);
-  bottom: -150px;
-  left: 30%;
-  animation: bg-float-3 50s ease-in-out infinite alternate;
-}
-
-html.dark .shade-1 {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 70%);
-}
-
-html.dark .shade-2 {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
-}
-
-html.dark .shade-3 {
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
-}
-
-@keyframes bg-float-1 {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(60px, 80px) scale(1.12); }
-}
-@keyframes bg-float-2 {
-  0% { transform: translate(0, 0) scale(1.05); }
-  100% { transform: translate(-80px, -60px) scale(0.95); }
-}
-@keyframes bg-float-3 {
-  0% { transform: translate(0, 0) scale(0.95); }
-  100% { transform: translate(-50px, 70px) scale(1.08); }
+html.dark .gradient-mesh-backdrop {
+  opacity: 0.68;
 }
 
 /* ============================================
