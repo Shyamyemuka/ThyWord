@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import ThemeToggle from "./ThemeToggle.js";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -25,23 +26,26 @@ export default function Navbar() {
           <span className="nav-brand-text">ThyWord</span>
         </a>
 
-        <div className="nav-links">
-          {LINKS.map((link) => {
-            const active =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-            return (
-              <a
-                key={link.href}
-                href={link.href}
-                className={`nav-link ${active ? "is-active" : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                {link.label}
-              </a>
-            );
-          })}
+        <div className="nav-right">
+          <div className="nav-links">
+            {LINKS.map((link) => {
+              const active =
+                link.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(link.href);
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`nav-link ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
+          <ThemeToggle />
         </div>
       </nav>
     </header>

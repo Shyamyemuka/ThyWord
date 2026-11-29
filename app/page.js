@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import "./globals.css";
 import Navbar from "../components/Navbar.js";
 import ProviderBanner from "../components/ProviderBanner.js";
+import FloatingCrowd from "../components/FloatingCrowd.js";
 
 export default function LandingPage() {
   const [config, setConfig] = useState(null);
@@ -19,9 +20,9 @@ export default function LandingPage() {
     <>
       <Navbar />
       <main className="landing-shell">
-        {/* ===== HERO ===== */}
-        <section className="hero-section">
-          <div className="hero-content">
+        {/* ===== HERO (centered, full-width) ===== */}
+        <section className="hero-section hero-centered">
+          <div className="hero-content hero-content-centered">
             <div className="hero-badge">Voice-first &middot; Zero commissions &middot; Free</div>
             <h1 className="hero-title">
               Speak in your language.<br />
@@ -33,7 +34,7 @@ export default function LandingPage() {
               with a QR code and phone-verified spoken references &mdash; no typing, no commissions.
             </p>
 
-            <div className="hero-actions">
+            <div className="hero-actions hero-actions-centered">
               <a href="/create" className="btn btn-primary btn-lg">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -47,46 +48,9 @@ export default function LandingPage() {
               </a>
             </div>
 
-            <div className="hero-status">
+            <div className="hero-status hero-status-centered">
               <ProviderBanner config={config} />
               <a href="/status" className="status-link">System status &rarr;</a>
-            </div>
-          </div>
-
-          {/* Animated phone visual */}
-          <div className="hero-visual">
-            <div className="phone-mockup">
-              <div className="phone-notch" />
-              <span className="phone-screen-label">ThyWord</span>
-              <div className="phone-mic-ring">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="#ffffff" aria-hidden="true">
-                  <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11Z" />
-                </svg>
-              </div>
-              <div className="phone-wave-bars" aria-hidden="true">
-                <div className="bar" /><div className="bar" /><div className="bar" />
-                <div className="bar" /><div className="bar" /><div className="bar" />
-                <div className="bar" />
-              </div>
-              <div className="phone-transcript-bubble">
-                &ldquo;Mera naam Kavita hai, 8 saal se khana banati hoon, Indiranagar mein subah 7 se 11...&rdquo;
-              </div>
-              <div className="phone-card-preview">
-                <span className="phone-card-name">Kavita — Cook</span>
-                <span className="phone-card-detail">Indiranagar &middot; ₹6,000/mo &middot; 8 yrs</span>
-              </div>
-            </div>
-
-            <div className="floating-card">
-              <span className="floating-card-badge">Phone verified</span>
-              <span className="floating-card-name">Reference</span>
-              <span className="floating-card-skill">&ldquo;Kavita cooked for us for 3 years. Highly recommend.&rdquo;</span>
-              <div className="floating-qr">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                  <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" /><rect x="15" y="15" width="4" height="4" />
-                </svg>
-              </div>
             </div>
           </div>
         </section>
@@ -163,7 +127,7 @@ export default function LandingPage() {
         </section>
 
         {/* ===== WHAT'S INSIDE (modules) ===== */}
-        <section className="landing-section alt-bg">
+        <section className="landing-section">
           <div className="landing-section-inner">
             <h2 className="section-heading">What Powers ThyWord</h2>
             <p className="section-subheading">
@@ -185,7 +149,7 @@ export default function LandingPage() {
               </div>
 
               <div className="module-card">
-                <div className="module-icon bg-orange">
+                <div className="module-icon bg-accent">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                   </svg>
@@ -223,7 +187,7 @@ export default function LandingPage() {
               </div>
 
               <div className="module-card">
-                <div className="module-icon bg-orange">
+                <div className="module-icon bg-accent">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                   </svg>
@@ -279,7 +243,7 @@ export default function LandingPage() {
         </section>
 
         {/* ===== FAQ ===== */}
-        <section className="landing-section alt-bg">
+        <section className="landing-section">
           <div className="landing-section-inner">
             <h2 className="section-heading">Common Questions</h2>
             <div className="faq-list">
@@ -324,6 +288,15 @@ export default function LandingPage() {
               </details>
             </div>
           </div>
+        </section>
+
+        {/* ===== FLOATING PEOPLE AT BOTTOM OF LANDING PAGE ===== */}
+        <section className="crowd-stage" aria-label="Community">
+          <div className="crowd-caption">
+            <h2>Built for India&apos;s everyday workforce</h2>
+            <p>Cooks, drivers, tailors, and helpers carrying their own reputation.</p>
+          </div>
+          <FloatingCrowd />
         </section>
 
         {/* ===== Footer ===== */}
