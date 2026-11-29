@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle.js";
+import BackgroundShades from "./BackgroundShades.js";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -14,6 +15,7 @@ export default function Navbar() {
 
   return (
     <>
+      <BackgroundShades />
       <ThemeToggle />
       <header className="site-nav-wrap">
         <nav className="site-nav" aria-label="Primary navigation">

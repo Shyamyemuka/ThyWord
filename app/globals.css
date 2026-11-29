@@ -29,16 +29,16 @@
   --font: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, sans-serif;
 
   /* Clear Glassmorphism tokens (cube-pod-web style) */
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
   --glass-border: rgba(15, 23, 42, 0.14);
-  --glass-blur: 20px;
+  --glass-blur: 22px;
   --glass-shadow:
-    0 6px 20px -2px rgba(15, 23, 42, 0.08),
+    0 6px 24px -2px rgba(15, 23, 42, 0.08),
     0 2px 6px -1px rgba(15, 23, 42, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --glass-shadow-hover:
-    0 12px 28px -4px rgba(15, 23, 42, 0.14),
+    0 14px 32px -4px rgba(15, 23, 42, 0.14),
     0 4px 10px -2px rgba(15, 23, 42, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 
@@ -51,11 +51,8 @@
 
 html.dark {
   --bg: #000000;
-  --bg-mesh:
-    radial-gradient(at 50% 18%, rgba(255, 255, 255, 0.08) 0px, transparent 58%),
-    radial-gradient(at 20% 70%, rgba(148, 163, 184, 0.05) 0px, transparent 50%);
-  --header-bg: rgba(10, 10, 12, 0.86);
-  --header-border: rgba(255, 255, 255, 0.12);
+  --header-bg: rgba(10, 10, 12, 0.72);
+  --header-border: rgba(255, 255, 255, 0.14);
   --pullcord-ink: rgba(255, 255, 255, 0.42);
   --pullcord-knob: #FFFFFF;
 
@@ -64,7 +61,7 @@ html.dark {
   --blue-dark: #D8D8D8;
   --accent: #FFFFFF;
   --accent-warm: #FFFFFF;
-  --accent-chip: rgba(255, 255, 255, 0.12);
+  --accent-chip: rgba(255, 255, 255, 0.10);
 
   --teal: #FFFFFF;
   --marigold: #D8D8D8;
@@ -74,15 +71,15 @@ html.dark {
   --muted: #9A9A9A;
   --border: rgba(255, 255, 255, 0.16);
 
-  --glass-bg: rgba(20, 20, 24, 0.72);
-  --glass-bg-strong: rgba(28, 28, 34, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(255, 255, 255, 0.11);
+  --glass-border: rgba(255, 255, 255, 0.18);
   --glass-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   --glass-shadow-hover:
-    0 14px 40px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    0 14px 40px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 
   --btn-primary-bg: #FFFFFF;
   --btn-primary-fg: #000000;
@@ -98,8 +95,6 @@ body {
   font-family: var(--font);
   color: var(--ink);
   background-color: var(--bg);
-  background-image: var(--bg-mesh);
-  background-attachment: fixed;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
@@ -115,6 +110,8 @@ a:hover { text-decoration: underline; }
 }
 
 .page-shell {
+  position: relative;
+  z-index: 10;
   max-width: 540px;
   margin: 0 auto;
   padding: 20px 16px 48px;
@@ -792,54 +789,156 @@ a:hover { text-decoration: underline; }
 }
 
 /* ============================================
-   PullCord Light / Dark Mode Toggle (top-right hanging cord)
+   Background Floating Shades (behind glassmorphism, no wave video)
+   ============================================ */
+.bg-shades-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.floating-shade {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: 0.18;
+  transition: opacity 0.5s ease, background 0.5s ease;
+}
+
+html.dark .floating-shade {
+  opacity: 0.35;
+  filter: blur(90px);
+}
+
+.shade-1 {
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, #0F172A 0%, rgba(15, 23, 42, 0) 70%);
+  top: -100px;
+  left: 20%;
+  animation: bg-float-1 38s ease-in-out infinite alternate;
+}
+
+.shade-2 {
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(circle, #334155 0%, rgba(51, 65, 85, 0) 70%);
+  top: 35%;
+  right: 15%;
+  animation: bg-float-2 44s ease-in-out infinite alternate;
+}
+
+.shade-3 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #020617 0%, rgba(2, 6, 23, 0) 70%);
+  bottom: -150px;
+  left: 30%;
+  animation: bg-float-3 50s ease-in-out infinite alternate;
+}
+
+html.dark .shade-1 {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+html.dark .shade-2 {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+html.dark .shade-3 {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+@keyframes bg-float-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 80px) scale(1.12); }
+}
+@keyframes bg-float-2 {
+  0% { transform: translate(0, 0) scale(1.05); }
+  100% { transform: translate(-80px, -60px) scale(0.95); }
+}
+@keyframes bg-float-3 {
+  0% { transform: translate(0, 0) scale(0.95); }
+  100% { transform: translate(-50px, 70px) scale(1.08); }
+}
+
+/* ============================================
+   PullCord Light / Dark Mode Toggle (Verlet physics rope)
    ============================================ */
 .pullcord-wrap {
   position: fixed;
   top: 0;
   right: 1.5rem;
   z-index: 120;
-  background: transparent;
-  border: none;
-  padding: 0;
-  margin: 0;
-  cursor: grab;
-  touch-action: none;
+  width: 72px;
+  height: 220px;
+  pointer-events: none;
   user-select: none;
-  display: block;
-  min-height: 0;
 }
 
-.pullcord-wrap.is-dragging {
-  cursor: grabbing;
+.pullcord-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.pullcord-inner--drop {
+  animation: pullcord-drop 0.6s 0.4s cubic-bezier(0.45, 0, 0.9, 0.5) both;
+}
+
+@keyframes pullcord-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-230px);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+  }
 }
 
 .pullcord-svg {
   display: block;
   overflow: visible;
+  pointer-events: none;
 }
 
 .pullcord-line {
   stroke: var(--pullcord-ink);
   stroke-width: 1.5;
-  transition: y2 0.22s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 
-.pullcord-knob {
-  fill: var(--pullcord-knob);
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
-  transition: cy 0.22s cubic-bezier(0.22, 1.4, 0.36, 1), transform 0.15s ease;
+.pullcord-knob-btn {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: var(--pullcord-knob);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
 }
 
-.pullcord-wrap.is-dragging .pullcord-line,
-.pullcord-wrap.is-dragging .pullcord-knob {
-  transition: none;
+.pullcord-knob-btn:hover {
+  transform: scale(1.2);
 }
 
-.pullcord-wrap:hover .pullcord-knob {
-  transform: scale(1.15);
-  transform-box: fill-box;
-  transform-origin: center;
+.pullcord-knob-btn:active {
+  cursor: grabbing;
 }
 
 /* ============================================
@@ -965,6 +1064,8 @@ a:hover { text-decoration: underline; }
    Landing page — full width, hero + floating crowd above the fold
    ============================================ */
 .landing-shell {
+  position: relative;
+  z-index: 10;
   width: 100%;
   max-width: 100%;
   margin: 0;
