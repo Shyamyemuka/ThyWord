@@ -1,14 +1,411 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import "./globals.css";
+import { MAX_INTRO_SECONDS, MIN_VOICED_SECONDS, SILENCE_STOP_SECONDS, MAX_RECORD_TRIES } from "../lib/config.js";
+import { WELCOME, ERROR_MESSAGES, t } from "../lib/i18n.js";
+import { hasSpeechRecognition, speakWithFallback } from "../lib/speech-browser.js";
+import ProviderBanner from "../components/ProviderBanner.js";
+import LanguageTiles from "../components/LanguageTiles.js";
+import Recorder from "../components/Recorder.js";
+import { SingleFieldPrompt, FullTypedForm } from "../components/FieldEditor.js";
+import ReadBack from "../components/ReadBack.js";
 
-export default function Home() {
+export default function HomePage() {
+  const [config, setConfig] = useState(null);
+  const [selectedLang, setSelectedLang] = useState("");
+  const [detectedLang, setDetectedLang] = useState("hi-IN");
+  const [state, setState] = useState("idle");
+  const [transcript, setTranscript] = useState("");
+  const [typedTranscript, setTypedTranscript] = useState("");
+  const [showTypeBox, setShowTypeBox] = useState(false);
+  const [fields, setFields] = useState({});
+  const [pendingFields, setPendingFields] = useState([]);
+  const [fixingKey, setFixingKey] = useState(null);
+  const [recordTries, setRecordTries] = useState(0);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [micBlocked, setMicBlocked] = useState(false);
+  const [speechUnavailable, setSpeechUnavailable] = useState(false);
+  const [createdCard, setCreatedCard] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/config")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) {
+          setConfig(d);
+          if (!d.providers?.sarvam && !hasSpeechRecognition()) {
+            setSpeechUnavailable(true);
+            setShowTypeBox(true);
+            setErrorMsg(ERROR_MESSAGES.no_speech);
+          }
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const activeLang = selectedLang || detectedLang || "hi-IN";
+  const useSarvamStt = Boolean(config?.providers?.sarvam);
+  const welcomeText = t(WELCOME, selectedLang || "en");
+
+  const speak = useCallback(
+    (text) => {
+      speakWithFallback(text, activeLang, { useSarvam: Boolean(config?.providers?.sarvam) });
+    },
+    [activeLang, config]
+  );
+
+  const runExtraction = useCallback(async (text, lang) => {
+    setState("extracting");
+    setErrorMsg("");
+    try {
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transcript: text, languageCode: lang || "hi-IN" }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setState("typed_form");
+        return;
+      }
+      setFields(data.fields || {});
+      const queue = [
+        ...(data.missing || []).map((k) => ({ key: k, lowConfidence: false })),
+        ...(data.lowConfidence || []).map((k) => ({ key: k, lowConfidence: true })),
+      ];
+      if (queue.length > 0) {
+        setPendingFields(queue);
+        setState("asking_missing");
+      } else {
+        setState("readback");
+      }
+    } catch {
+      setErrorMsg(ERROR_MESSAGES.offline);
+      setState("idle");
+    }
+  }, []);
+
+  const handleRecordComplete = async ({ blob, transcript: browserTranscript }) => {
+    setState("transcribing");
+    setErrorMsg("");
+    let finalTranscript = browserTranscript || "";
+    let lang = selectedLang || "hi-IN";
+
+    if (useSarvamStt) {
+      try {
+        const form = new FormData();
+        form.append("file", blob, "intro.webm");
+        form.append("languageCode", selectedLang || "unknown");
+        const res = await fetch("/api/stt", { method: "POST", body: form });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && data.transcript) {
+            finalTranscript = data.transcript;
+            if (data.languageCode && data.languageCode !== "unknown") {
+              lang = data.languageCode;
+              setDetectedLang(lang);
+            }
+          }
+        }
+      } catch {
+        // Fall back to browser transcript if any
+      }
+    }
+
+    if (!finalTranscript.trim()) {
+      const nextTries = recordTries + 1;
+      setRecordTries(nextTries);
+      setErrorMsg(ERROR_MESSAGES.too_short);
+      speak(ERROR_MESSAGES.too_short);
+      if (nextTries >= MAX_RECORD_TRIES) {
+        setState("typed_form");
+      } else {
+        setState("idle");
+      }
+      return;
+    }
+
+    setTranscript(finalTranscript.trim());
+    await runExtraction(finalTranscript.trim(), lang);
+  };
+
+  const handleRecordError = (code) => {
+    if (code === "mic_blocked") {
+      setMicBlocked(true);
+      setErrorMsg(ERROR_MESSAGES.mic_blocked);
+      speak(ERROR_MESSAGES.mic_blocked);
+      setState("typed_form");
+      return;
+    }
+    const nextTries = recordTries + 1;
+    setRecordTries(nextTries);
+    setErrorMsg(ERROR_MESSAGES.too_short);
+    speak(ERROR_MESSAGES.too_short);
+    if (nextTries >= MAX_RECORD_TRIES) {
+      setState("typed_form");
+    } else {
+      setState("idle");
+    }
+  };
+
+  const handleTypedTranscriptSubmit = async (e) => {
+    e.preventDefault();
+    const text = typedTranscript.trim();
+    if (!text) return;
+    setTranscript(text);
+    await runExtraction(text, selectedLang || "hi-IN");
+  };
+
+  const handleFieldSaved = (key, value) => {
+    const updated = { ...fields, [key]: value };
+    setFields(updated);
+
+    if (state === "fixing") {
+      setFixingKey(null);
+      setState("readback");
+      return;
+    }
+
+    const rest = pendingFields.slice(1);
+    setPendingFields(rest);
+    if (rest.length === 0) {
+      setState("readback");
+    }
+  };
+
+  const createCard = async (cardFields) => {
+    setState("creating");
+    setErrorMsg("");
+    try {
+      const payload = {
+        ...cardFields,
+        languageCode: activeLang,
+        transcript: transcript || typedTranscript || "Voice profile",
+      };
+      const res = await fetch("/api/cards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setErrorMsg(data.message || "Could not create card.");
+        setState("readback");
+        return;
+      }
+      if (typeof window !== "undefined" && data.deleteToken) {
+        localStorage.setItem(`thyword_delete_${data.id}`, data.deleteToken);
+      }
+      setCreatedCard({ id: data.id, ...payload, cardPath: data.cardPath });
+      speak("Your card is ready.");
+      setState("done");
+    } catch {
+      setErrorMsg(ERROR_MESSAGES.offline);
+      setState("readback");
+    }
+  };
+
+  const resetFlow = () => {
+    setState("idle");
+    setTranscript("");
+    setTypedTranscript("");
+    setFields({});
+    setPendingFields([]);
+    setFixingKey(null);
+    setRecordTries(0);
+    setErrorMsg("");
+    setCreatedCard(null);
+  };
+
   return (
-    <main style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100dvh", padding: "24px", textAlign: "center" }}>
-      <h1 style={{ color: "var(--teal)", fontSize: "2rem", marginBottom: "16px" }}>ThyWord</h1>
-      <p style={{ color: "var(--ink)", maxWidth: "400px" }}>
-        Voice-first work cards for India&apos;s workers. Speak about your work and get a bilingual card with a QR code.
-      </p>
+    <main className="page-shell">
+      <header className="app-header">
+        <h1 className="brand-title">ThyWord</h1>
+        <ProviderBanner config={config} />
+      </header>
+
+      {errorMsg && (
+        <div className="alert-box" role="alert">
+          <p>{errorMsg}</p>
+          <button type="button" className="btn btn-small" onClick={() => speak(errorMsg)}>
+            Replay
+          </button>
+        </div>
+      )}
+
+      {micBlocked && (
+        <div className="card-panel mic-guide">
+          <p><strong>How to allow the microphone:</strong></p>
+          <p>Tap the lock or tune icon in your browser address bar, set Microphone to Allow, then reload this page.</p>
+        </div>
+      )}
+
+      {(state === "idle" || state === "recording") && (
+        <section className="home-stage">
+          <LanguageTiles
+            selected={selectedLang}
+            onSelect={setSelectedLang}
+            showAutoHint={!useSarvamStt}
+          />
+
+          <div className="prompt-row">
+            <p className="welcome-text">{welcomeText}</p>
+            <button type="button" className="btn btn-small" onClick={() => speak(welcomeText)}>
+              Replay
+            </button>
+          </div>
+
+          <Recorder
+            maxSeconds={config?.limits?.maxIntroSeconds || MAX_INTRO_SECONDS}
+            minVoicedSeconds={config?.limits?.minVoicedSeconds || MIN_VOICED_SECONDS}
+            silenceStopSeconds={SILENCE_STOP_SECONDS}
+            languageCode={selectedLang || "hi-IN"}
+            useBrowserStt={!useSarvamStt}
+            label="Tap the mic and speak"
+            onStart={() => {
+              setState("recording");
+              setErrorMsg("");
+              setTranscript("");
+            }}
+            onInterimTranscript={(txt) => setTranscript(txt)}
+            onComplete={handleRecordComplete}
+            onError={handleRecordError}
+          />
+
+          {transcript && state === "recording" && (
+            <p className="live-transcript">&ldquo;{transcript}&rdquo;</p>
+          )}
+
+          <div className="type-toggle">
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setShowTypeBox((v) => !v)}
+            >
+              {showTypeBox ? "Hide text box" : "Type instead"}
+            </button>
+          </div>
+
+          {(showTypeBox || speechUnavailable) && (
+            <form onSubmit={handleTypedTranscriptSubmit} className="card-panel field-form">
+              <label>
+                Type what you do (or paste a transcript)
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Mera naam Kavita hai, 8 saal se khana banati hoon..."
+                  value={typedTranscript}
+                  onChange={(e) => setTypedTranscript(e.target.value)}
+                />
+              </label>
+              <button type="submit" className="btn btn-primary">
+                Find details
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+
+      {state === "transcribing" && (
+        <section className="status-stage card-panel">
+          <div className="spinner" aria-hidden="true" />
+          <p className="status-text">Listening to your words</p>
+        </section>
+      )}
+
+      {state === "extracting" && (
+        <section className="status-stage card-panel">
+          <div className="spinner" aria-hidden="true" />
+          <p className="status-text">Finding the details</p>
+          {transcript && <p className="transcript-preview">&ldquo;{transcript}&rdquo;</p>}
+        </section>
+      )}
+
+      {state === "asking_missing" && pendingFields[0] && (
+        <section className="flow-stage">
+          {transcript && <p className="transcript-preview">&ldquo;{transcript}&rdquo;</p>}
+          <SingleFieldPrompt
+            key={pendingFields[0].key}
+            fieldKey={pendingFields[0].key}
+            currentValue={fields[pendingFields[0].key]}
+            lowConfidence={pendingFields[0].lowConfidence}
+            languageCode={activeLang}
+            useSarvamStt={useSarvamStt}
+            onSave={handleFieldSaved}
+            onSpeak={speak}
+          />
+        </section>
+      )}
+
+      {state === "readback" && (
+        <section className="flow-stage">
+          <ReadBack
+            fields={fields}
+            languageCode={activeLang}
+            onConfirm={() => createCard(fields)}
+            onFixField={(key) => {
+              setFixingKey(key);
+              setState("fixing");
+            }}
+            onSpeak={speak}
+          />
+        </section>
+      )}
+
+      {state === "fixing" && fixingKey && (
+        <section className="flow-stage">
+          <SingleFieldPrompt
+            key={`fix-${fixingKey}`}
+            fieldKey={fixingKey}
+            currentValue={fields[fixingKey]}
+            languageCode={activeLang}
+            useSarvamStt={useSarvamStt}
+            onSave={handleFieldSaved}
+            onCancel={() => {
+              setFixingKey(null);
+              setState("readback");
+            }}
+            onSpeak={speak}
+          />
+        </section>
+      )}
+
+      {state === "typed_form" && (
+        <section className="flow-stage">
+          <FullTypedForm
+            initialFields={fields}
+            languageCode={activeLang}
+            onSubmit={(validated) => {
+              setFields(validated);
+              setState("readback");
+            }}
+            onBack={() => setState("idle")}
+          />
+        </section>
+      )}
+
+      {state === "creating" && (
+        <section className="status-stage card-panel">
+          <div className="spinner" aria-hidden="true" />
+          <p className="status-text">Creating your card</p>
+        </section>
+      )}
+
+      {state === "done" && createdCard && (
+        <section className="flow-stage card-panel">
+          <div className="prompt-row">
+            <h2 className="panel-title">Your card is ready.</h2>
+            <button type="button" className="btn btn-small" onClick={() => speak("Your card is ready.")}>
+              Replay
+            </button>
+          </div>
+          <p>{createdCard.name} — {createdCard.skills.join(", ")} ({createdCard.area})</p>
+          <div className="btn-row">
+            <a href={createdCard.cardPath} className="btn btn-primary">Open card page</a>
+            <button type="button" className="btn btn-secondary" onClick={resetFlow}>Create another</button>
+          </div>
+        </section>
+      )}
     </main>
   );
 }
