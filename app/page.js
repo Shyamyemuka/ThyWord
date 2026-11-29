@@ -53,6 +53,9 @@ export default function LandingPage() {
               <a href="/status" className="status-link">System status &rarr;</a>
             </div>
           </div>
+
+          {/* Floating people visible immediately at the bottom of the opening hero */}
+          <FloatingCrowd />
         </section>
 
         {/* ===== HOW IT WORKS (visual flow) ===== */}
@@ -288,15 +291,6 @@ export default function LandingPage() {
               </details>
             </div>
           </div>
-        </section>
-
-        {/* ===== FLOATING PEOPLE AT BOTTOM OF LANDING PAGE ===== */}
-        <section className="crowd-stage" aria-label="Community">
-          <div className="crowd-caption">
-            <h2>Built for India&apos;s everyday workforce</h2>
-            <p>Cooks, drivers, tailors, and helpers carrying their own reputation.</p>
-          </div>
-          <FloatingCrowd />
         </section>
 
         {/* ===== Footer ===== */}
