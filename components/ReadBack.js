@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { buildReadback } from "../lib/i18n.js";
+import { buildReadback, YES_WORDS, NO_WORDS } from "../lib/i18n.js";
 import { formatPay, formatTime24to12 } from "../lib/normalize.js";
+import Recorder from "./Recorder.js";
 
 const FIELD_BUTTONS = [
   { key: "name", label: "Name" },
@@ -14,14 +15,33 @@ const FIELD_BUTTONS = [
   { key: "phone", label: "Phone" },
 ];
 
+function matchYesNo(text) {
+  const clean = String(text || "")
+    .toLowerCase()
+    .replace(/[.,!?।]/g, "")
+    .trim();
+  if (!clean) return null;
+  if (YES_WORDS.has(clean)) return "yes";
+  if (NO_WORDS.has(clean)) return "no";
+  const words = clean.split(/\s+/);
+  for (const w of words) {
+    if (YES_WORDS.has(w)) return "yes";
+    if (NO_WORDS.has(w)) return "no";
+  }
+  return null;
+}
+
 export default function ReadBack({
   fields,
   languageCode,
+  useSarvamStt = false,
   onConfirm,
   onFixField,
   onSpeak,
 }) {
   const [pickingWrong, setPickingWrong] = useState(false);
+  const [voiceTries, setVoiceTries] = useState(0);
+  const [voiceNote, setVoiceNote] = useState("");
   const sentence = buildReadback(fields, languageCode);
 
   useEffect(() => {
@@ -29,6 +49,44 @@ export default function ReadBack({
   }, [sentence, onSpeak]);
 
   const spacedPhone = fields.phone ? String(fields.phone).split("").join(" ") : "";
+
+  const handleVoiceAnswer = async ({ blob, transcript: browserText }) => {
+    setVoiceNote("");
+    let spoken = browserText || "";
+    if (useSarvamStt) {
+      try {
+        const form = new FormData();
+        form.append("file", blob, "yesno.webm");
+        form.append("languageCode", languageCode || "unknown");
+        const r = await fetch("/api/stt", { method: "POST", body: form });
+        if (r.ok) {
+          const j = await r.json();
+          if (j.ok && j.transcript) spoken = j.transcript;
+        }
+      } catch { /* ignore */ }
+    }
+
+    const answer = matchYesNo(spoken);
+    if (answer === "yes") {
+      onConfirm();
+      return;
+    }
+    if (answer === "no") {
+      setPickingWrong(true);
+      onSpeak?.("Which part is wrong?");
+      return;
+    }
+
+    const next = voiceTries + 1;
+    setVoiceTries(next);
+    if (next === 1) {
+      const msg = "Please say Yes or No, or tap a button.";
+      setVoiceNote(msg);
+      onSpeak?.(msg);
+    } else {
+      setVoiceNote("Please tap Yes or No below.");
+    }
+  };
 
   return (
     <div className="card-panel">
@@ -53,14 +111,33 @@ export default function ReadBack({
       </dl>
 
       {!pickingWrong ? (
-        <div className="btn-row">
-          <button type="button" className="btn btn-primary" onClick={onConfirm}>
-            Yes, create card
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setPickingWrong(true)}>
-            No, fix something
-          </button>
-        </div>
+        <>
+          {voiceTries < 2 && (
+            <div className="field-voice-box">
+              <Recorder
+                compact
+                maxSeconds={6}
+                minVoicedSeconds={0.5}
+                silenceStopSeconds={2}
+                languageCode={languageCode}
+                useBrowserStt={!useSarvamStt}
+                label="Answer Yes or No by voice"
+                onComplete={handleVoiceAnswer}
+                onError={() => setVoiceTries((t) => t + 1)}
+              />
+              {voiceNote && <p className="lang-hint">{voiceNote}</p>}
+            </div>
+          )}
+
+          <div className="btn-row">
+            <button type="button" className="btn btn-primary" onClick={onConfirm}>
+              Yes, create card
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setPickingWrong(true)}>
+              No, fix something
+            </button>
+          </div>
+        </>
       ) : (
         <div className="fix-picker">
           <p className="prompt-text">Which part is wrong?</p>

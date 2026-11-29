@@ -628,3 +628,44 @@ a:hover { text-decoration: underline; }
   font-size: 1rem;
   color: var(--ink);
 }
+
+/* Sample buttons, delete card, and 360px mobile polish */
+.sample-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.sample-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.delete-wrap {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 400px) {
+  .page-shell {
+    padding: 12px;
+  }
+  .lang-tile {
+    font-size: 0.85rem;
+    padding: 6px 2px;
+  }
+  .work-card-qr-block {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

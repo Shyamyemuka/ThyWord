@@ -12,6 +12,27 @@ import { SingleFieldPrompt, FullTypedForm } from "../components/FieldEditor.js";
 import ReadBack from "../components/ReadBack.js";
 import WorkCard from "../components/WorkCard.js";
 
+const SAMPLES = [
+  {
+    id: "A",
+    label: "Sample A (Hindi-English)",
+    languageCode: "hi-IN",
+    text: "Mera naam Kavita hai, 8 saal se North aur South Indian khana banati hoon, subah 7 se 11 Indiranagar mein free hoon, 5000 nahi 6000 rupaye mahina.",
+  },
+  {
+    id: "B",
+    label: "Sample B (Telugu-English)",
+    languageCode: "te-IN",
+    text: "Na peru Lakshmi, nenu 10 ella nunchi tailoring chesthunna, udayam 9 nundi 1 varaku free, Rajampet lo, nelaku 7000 rupayalu.",
+  },
+  {
+    id: "C",
+    label: "Sample C (Missing fields)",
+    languageCode: "hi-IN",
+    text: "Mera naam Sunita, driver hoon, das saal ka experience, pandrah hazaar rupaye mahina, Hebbal mein, shaam ko free.",
+  },
+];
+
 export default function HomePage() {
   const [config, setConfig] = useState(null);
   const [selectedLang, setSelectedLang] = useState("");
@@ -304,6 +325,27 @@ export default function HomePage() {
               </button>
             </form>
           )}
+
+          <div className="sample-bar">
+            <p className="lang-hint">Try a sample without a mic:</p>
+            <div className="sample-buttons">
+              {SAMPLES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className="btn btn-small"
+                  onClick={async () => {
+                    setSelectedLang(s.languageCode);
+                    setDetectedLang(s.languageCode);
+                    setTranscript(s.text);
+                    await runExtraction(s.text, s.languageCode);
+                  }}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
@@ -343,6 +385,7 @@ export default function HomePage() {
           <ReadBack
             fields={fields}
             languageCode={activeLang}
+            useSarvamStt={useSarvamStt}
             onConfirm={() => createCard(fields)}
             onFixField={(key) => {
               setFixingKey(key);

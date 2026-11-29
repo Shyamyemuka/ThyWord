@@ -3,6 +3,7 @@ import "../../globals.css";
 import { readOnly } from "../../../lib/store.js";
 import WorkCard from "../../../components/WorkCard.js";
 import ReferenceList from "../../../components/ReferenceList.js";
+import DeleteCardButton from "../../../components/DeleteCardButton.js";
 
 export const dynamic = "force-dynamic";
 
@@ -70,6 +71,10 @@ export default async function CardPage({ params }) {
       </div>
 
       <ReferenceList references={references} languageCode={card.languageCode} />
+
+      <div className="delete-wrap">
+        <DeleteCardButton cardId={card.id} />
+      </div>
     </main>
   );
 }
