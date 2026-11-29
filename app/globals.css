@@ -432,3 +432,120 @@ a:hover { text-decoration: underline; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* WorkCard */
+.work-card {
+  border: 2px solid var(--teal);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.work-card-header {
+  background: var(--teal);
+  color: var(--white);
+  padding: 20px;
+}
+
+.work-card-name {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.work-card-lang {
+  font-size: 0.9rem;
+  color: var(--mint);
+  margin-top: 4px;
+}
+
+.work-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.work-card-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.work-skill-chip {
+  background: var(--marigold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.work-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.work-card-row dt {
+  font-size: 0.85rem;
+}
+
+.label-en {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.label-native {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.work-card-row dd {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.work-card-quote {
+  font-style: italic;
+  color: var(--muted);
+  background: var(--mint);
+  padding: 10px 12px;
+  border-left: 4px solid var(--teal);
+}
+
+.work-card-qr-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.work-card-qr {
+  width: 112px;
+  height: 112px;
+  border: 3px solid var(--marigold);
+  background: var(--white);
+  flex-shrink: 0;
+}
+
+.work-card-qr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qr-caption {
+  font-weight: 700;
+  color: var(--teal);
+  font-size: 0.95rem;
+}
+
+.ref-count {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 600;
+}

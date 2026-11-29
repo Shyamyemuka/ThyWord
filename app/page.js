@@ -10,6 +10,7 @@ import LanguageTiles from "../components/LanguageTiles.js";
 import Recorder from "../components/Recorder.js";
 import { SingleFieldPrompt, FullTypedForm } from "../components/FieldEditor.js";
 import ReadBack from "../components/ReadBack.js";
+import WorkCard from "../components/WorkCard.js";
 
 export default function HomePage() {
   const [config, setConfig] = useState(null);
@@ -392,17 +393,23 @@ export default function HomePage() {
       )}
 
       {state === "done" && createdCard && (
-        <section className="flow-stage card-panel">
+        <section className="flow-stage">
           <div className="prompt-row">
             <h2 className="panel-title">Your card is ready.</h2>
             <button type="button" className="btn btn-small" onClick={() => speak("Your card is ready.")}>
               Replay
             </button>
           </div>
-          <p>{createdCard.name} — {createdCard.skills.join(", ")} ({createdCard.area})</p>
+          <WorkCard
+            card={createdCard}
+            referenceCount={0}
+            publicBaseUrl={config?.publicBaseUrl || ""}
+            showOpenLink
+          />
           <div className="btn-row">
-            <a href={createdCard.cardPath} className="btn btn-primary">Open card page</a>
-            <button type="button" className="btn btn-secondary" onClick={resetFlow}>Create another</button>
+            <button type="button" className="btn btn-secondary" onClick={resetFlow}>
+              Create another card
+            </button>
           </div>
         </section>
       )}
