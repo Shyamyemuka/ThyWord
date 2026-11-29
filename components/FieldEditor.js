@@ -7,6 +7,52 @@ import { normalizePhone, validateCard } from "../lib/validate.js";
 import { normalizeTime } from "../lib/normalize.js";
 import Recorder from "./Recorder.js";
 
+function to12h(hhmm) {
+  const [hStr, mStr] = String(hhmm || "07:00").split(":");
+  let h = Number(hStr);
+  const m = Number(mStr);
+  if (!Number.isFinite(h)) h = 7;
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const snappedMin = [0, 15, 30, 45].reduce((best, cur) =>
+    Math.abs(cur - (Number.isFinite(m) ? m : 0)) < Math.abs(best - (Number.isFinite(m) ? m : 0)) ? cur : best
+  , 0);
+  return { hour: String(h12), minute: String(snappedMin).padStart(2, "0"), period };
+}
+
+function to24h(hour, minute, period) {
+  let h = Number(hour);
+  if (period === "PM" && h < 12) h += 12;
+  if (period === "AM" && h === 12) h = 0;
+  return `${String(h).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+function TimePicker12h({ label, value, onChange }) {
+  const { hour, minute, period } = to12h(value);
+  const update = (nextH, nextM, nextP) => onChange(to24h(nextH, nextM, nextP));
+  return (
+    <div className="time-12h-group">
+      <span className="field-label">{label}</span>
+      <div className="time-12h-selects">
+        <select aria-label={`${label} hour`} value={hour} onChange={(e) => update(e.target.value, minute, period)}>
+          {Array.from({ length: 12 }, (_, i) => String(i + 1)).map((h) => (
+            <option key={h} value={h}>{h}</option>
+          ))}
+        </select>
+        <select aria-label={`${label} minute`} value={minute} onChange={(e) => update(hour, e.target.value, period)}>
+          {["00", "15", "30", "45"].map((m) => (
+            <option key={m} value={m}>:{m}</option>
+          ))}
+        </select>
+        <select aria-label={`${label} AM or PM`} value={period} onChange={(e) => update(hour, minute, e.target.value)}>
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </select>
+      </div>
+    </div>
+  );
+}
+
 export function SingleFieldPrompt({
   fieldKey,
   currentValue,
@@ -210,22 +256,16 @@ export function SingleFieldPrompt({
           </div>
         ) : fieldKey === "availability" ? (
           <div className="time-row">
-            <label>
-              Start
-              <input
-                type="time"
-                value={textVal.start || "07:00"}
-                onChange={(e) => setTextVal({ ...textVal, start: e.target.value })}
-              />
-            </label>
-            <label>
-              End
-              <input
-                type="time"
-                value={textVal.end || "11:00"}
-                onChange={(e) => setTextVal({ ...textVal, end: e.target.value })}
-              />
-            </label>
+            <TimePicker12h
+              label="Start"
+              value={textVal.start || "07:00"}
+              onChange={(v) => setTextVal({ ...textVal, start: v })}
+            />
+            <TimePicker12h
+              label="End"
+              value={textVal.end || "11:00"}
+              onChange={(v) => setTextVal({ ...textVal, end: v })}
+            />
           </div>
         ) : fieldKey === "pay" ? (
           <div className="pay-row">
@@ -349,14 +389,8 @@ export function FullTypedForm({ initialFields, languageCode, onSubmit, onBack })
       </label>
 
       <div className="time-row">
-        <label>
-          Free from
-          <input type="time" value={start} onChange={(e) => setStart(e.target.value)} required />
-        </label>
-        <label>
-          Free until
-          <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} required />
-        </label>
+        <TimePicker12h label="Free from" value={start} onChange={setStart} />
+        <TimePicker12h label="Free until" value={end} onChange={setEnd} />
       </div>
 
       <div className="pay-row">

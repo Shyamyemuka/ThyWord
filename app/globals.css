@@ -389,6 +389,28 @@ a:hover { text-decoration: underline; }
   gap: 10px;
 }
 
+@media (max-width: 480px) {
+  .time-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.time-12h-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.time-12h-selects {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 6px;
+}
+
+.time-12h-selects select {
+  padding: 8px 6px;
+  text-align: center;
+}
+
 .skill-chips {
   display: flex;
   flex-wrap: wrap;
