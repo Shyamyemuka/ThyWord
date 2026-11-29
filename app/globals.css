@@ -549,3 +549,82 @@ a:hover { text-decoration: underline; }
   color: var(--muted);
   font-weight: 600;
 }
+
+/* References & OTP */
+.ref-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.ref-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ref-empty, .privacy-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.ref-for-name {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.ref-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ref-item {
+  gap: 10px;
+}
+
+.ref-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ref-badge {
+  background: var(--mint);
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.ref-locality {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.ref-months {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.ref-audio {
+  width: 100%;
+}
+
+.ref-transcript {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.otp-demo-box {
+  background: var(--mint);
+  border: 2px solid var(--marigold);
+  padding: 12px;
+  font-size: 1rem;
+  color: var(--ink);
+}
