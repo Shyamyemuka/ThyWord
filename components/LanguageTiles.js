@@ -1,6 +1,7 @@
 "use client";
 
 const TILES = [
+  { code: "en-IN", label: "English", name: "English" },
   { code: "hi-IN", label: "हिंदी", name: "Hindi" },
   { code: "te-IN", label: "తెలుగు", name: "Telugu" },
   { code: "ta-IN", label: "தமிழ்", name: "Tamil" },

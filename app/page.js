@@ -1,21 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import "./globals.css";
 import Navbar from "../components/Navbar.js";
-import ProviderBanner from "../components/ProviderBanner.js";
 import FloatingCrowd from "../components/FloatingCrowd.js";
 
 export default function LandingPage() {
-  const [config, setConfig] = useState(null);
-
-  useEffect(() => {
-    fetch("/api/config")
-      .then((r) => r.json())
-      .then((d) => { if (d.ok) setConfig(d); })
-      .catch(() => {});
-  }, []);
-
   return (
     <>
       <Navbar />
@@ -23,15 +12,13 @@ export default function LandingPage() {
         {/* ===== HERO (centered, full-width) ===== */}
         <section className="hero-section hero-centered">
           <div className="hero-content hero-content-centered">
-            <div className="hero-badge">Voice-first &middot; Zero commissions &middot; Free</div>
             <h1 className="hero-title">
               Speak in your language.<br />
               Get your <span className="highlight">work card</span> in seconds.
             </h1>
             <p className="hero-subtitle">
-              A simple voice tool for home cooks, drivers, tailors, and domestic helpers
-              across India. Speak for 30 seconds and get a bilingual digital visiting card
-              with a QR code and phone-verified spoken references &mdash; no typing, no commissions.
+              Speak for 30 seconds and get a digital visiting card with a QR code
+              and phone-verified spoken references &mdash; no typing, no commissions.
             </p>
 
             <div className="hero-actions hero-actions-centered">
@@ -49,7 +36,6 @@ export default function LandingPage() {
             </div>
 
             <div className="hero-status hero-status-centered">
-              <ProviderBanner config={config} />
               <a href="/status" className="status-link">System status &rarr;</a>
             </div>
           </div>

@@ -47,7 +47,7 @@ function stepIndexForState(state) {
 export default function CreatePage() {
   const [config, setConfig] = useState(null);
   const [selectedLang, setSelectedLang] = useState("");
-  const [detectedLang, setDetectedLang] = useState("hi-IN");
+  const [detectedLang, setDetectedLang] = useState("en-IN");
   const [state, setState] = useState("idle");
   const [transcript, setTranscript] = useState("");
   const [typedTranscript, setTypedTranscript] = useState("");
@@ -137,7 +137,7 @@ export default function CreatePage() {
     setState("transcribing");
     setErrorMsg("");
     let finalTranscript = browserTranscript || "";
-    let lang = selectedLang || "hi-IN";
+    let lang = selectedLang || "en-IN";
 
     if (useSarvamStt) {
       try {
@@ -201,7 +201,7 @@ export default function CreatePage() {
     const text = typedTranscript.trim();
     if (!text) return;
     setTranscript(text);
-    await runExtraction(text, selectedLang || "hi-IN");
+    await runExtraction(text, selectedLang || "en-IN");
   };
 
   const handleFieldSaved = (key, value) => {
@@ -312,7 +312,7 @@ export default function CreatePage() {
               maxSeconds={config?.limits?.maxIntroSeconds || MAX_INTRO_SECONDS}
               minVoicedSeconds={config?.limits?.minVoicedSeconds || MIN_VOICED_SECONDS}
               silenceStopSeconds={SILENCE_STOP_SECONDS}
-              languageCode={selectedLang || "hi-IN"}
+              languageCode={selectedLang || "en-IN"}
               useBrowserStt={!useSarvamStt}
               label="Tap the mic and speak"
               onStart={() => {

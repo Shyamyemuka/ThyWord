@@ -168,8 +168,14 @@ a:hover { text-decoration: underline; }
 
 .lang-tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .lang-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .lang-tile {
