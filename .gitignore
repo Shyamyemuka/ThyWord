@@ -5,3 +5,9 @@ data/
 .env.local
 .DS_Store
 npm-debug.log*
+
+# Local AI agent guide files (kept locally, excluded from GitHub)
+.claude/
+docs/
+skills/
+CLAUDE.md
