@@ -19,6 +19,7 @@ export default function WorkCard({
   const [downloading, setDownloading] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareNote, setShareNote] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const prefix = getLangPrefix(card.languageCode);
   const langLabel = LANGUAGES[card.languageCode]?.label || "English";
@@ -93,6 +94,40 @@ export default function WorkCard({
       // User cancelled native share sheet
     } finally {
       setSharing(false);
+    }
+  };
+
+  const handleShareLink = async () => {
+    if (!cardUrl) return;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({
+          title: `${card.name} — ThyWord Work Card`,
+          text: `${card.name} — ${(card.skills || []).join(", ")}`,
+          url: cardUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or native share unavailable; fall back to copying link
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(cardUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = cardUrl;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        setLinkCopied(true);
+        setTimeout(() => setLinkCopied(false), 2500);
+      } catch { /* ignore */ }
+      document.body.removeChild(ta);
     }
   };
 
@@ -175,6 +210,14 @@ export default function WorkCard({
             disabled={sharing || !cardUrl}
           >
             {sharing ? "Preparing..." : "Share on WhatsApp"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleShareLink}
+            disabled={!cardUrl}
+          >
+            {linkCopied ? "Link copied!" : "Share link"}
           </button>
           {showOpenLink && (
             <a href={`/c/${card.id}`} className="btn btn-secondary">

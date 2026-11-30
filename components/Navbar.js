@@ -100,7 +100,7 @@ export default function Navbar() {
                   <line x1="2" y1="10" x2="22" y2="10" />
                 </svg>
                 <span>Created Cards</span>
-                <span className="nav-cards-badge">{cards.length}</span>
+                <span className="nav-cards-badge" style={{ marginLeft: 8 }}>{cards.length}</span>
               </a>
             )}
           </div>
