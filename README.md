@@ -1,49 +1,76 @@
 # ThyWord
 
-A voice-first tool for India. A worker speaks for up to 30 seconds in their own language and gets a bilingual work card with a QR code. Past employers add short spoken references that stay with the worker. Built for the Scaler x Wispr Flow "India Runs on Voice" hackathon, Round 2.
+A voice-first platform for India's informal and gig workforce. A worker speaks for 30 seconds in their own language (Hindi, Telugu, Tamil, Kannada, or English) and receives a digital visiting card with a QR code and phone-verified spoken references. Built for the Scaler x Wispr Flow hackathon.
 
-It is a tool, not an agent: no chat, no booking, no commissions.
+It is a tool, not an intermediary: no typing required, no middleman, zero commissions.
 
-## Run it
-You need Docker with Compose. No keys and no `.env` file are required.
+---
+
+## Quick Start
+
+### Option 1: Docker (Recommended for Judges)
+No setup, `.env` file, or API keys required. Starts with shared Supabase storage pre-configured:
 
 ```bash
 docker compose up --build
 ```
-Open http://localhost:3000. Use Chrome for the best voice support.
+Open [http://localhost:3000](http://localhost:3000) in Chrome, Brave, Edge, or Safari.
 
-Try it: tap a language tile (optional), tap the big mic, and say something like:
-"Mera naam Kavita hai, 8 saal se North aur South Indian khana banati hoon, subah 7 se 11 Indiranagar mein free hoon, 5000 nahi 6000 rupaye mahina."
-Or tap one of the three sample buttons if your microphone is not available.
+### Option 2: Local Node.js
+```bash
+npm install
+npm run dev
+```
 
-## What works without keys
-Speech recognition and spoken prompts use your browser. Fields are extracted by a local rule-based extractor, and any field it cannot find is asked about one by one. The banner at the top shows which services are active.
+---
 
-## Optional keys (better speech and extraction)
-Copy `.env.example` to `.env` and fill in:
-| Variable | Enables |
+## How It Works
+
+1. **Speak**: Tap the mic and speak naturally for up to 30 seconds about your work, timings, location, and expected pay.
+2. **Extract**: Automatically extracted into structured fields using cloud AI (Gemini) or an offline rule-based heuristic.
+3. **Confirm**: The app reads details back aloud for voice confirmation or quick 1-tap edits.
+4. **Share**: Generates a card with a QR code and downloadable PNG formatted for WhatsApp sharing.
+5. **Spoken References**: Past employers scan the QR code, verify via phone OTP, and record a 5–20 second voice reference stored directly on the card.
+
+---
+
+## Key Features
+
+- **Cross-Browser Audio**: Works across Chrome, Brave, Safari, and Edge with automatic MIME sanitization and parallel browser STT fallback.
+- **Shared Cloud Storage (Supabase)**: Permanent database and audio storage via a locked-down Supabase Edge Function (`thyword-store`) using public publishable keys. Zero secret keys exposed on Docker, GitHub, or Vercel.
+- **Device-Bound Ownership**: Cryptographic 32-byte owner key stored locally on the creator's device. Public visitors see a strictly read-only card, while owners can delete cards or copy a private manage link (`/c/<id>?key=...`).
+- **Harden Reference Security**: Blocks self-references (worker cannot vouch for themselves) and prevents duplicate references from the same phone number via SHA-256 phone hashes.
+- **Zero-Key Fallback**: Runs completely offline out of the box using browser speech APIs, local regex heuristics, and local disk storage (`data/`).
+- **Interactive UI**: Pull-cord theme switcher, dynamic WebGL shader backdrop, 12-hour AM/PM time selector, and Home page "My Cards" strip.
+
+---
+
+## Environment Variables (Optional)
+
+Copy `.env.example` to `.env` or `.env.local` to customize providers:
+
+| Variable | Description |
 |---|---|
-| `SARVAM_API_KEY` | Sarvam speech to text and text to speech for Indian languages (get a key at dashboard.sarvam.ai) |
-| `GEMINI_API_KEY` | Gemini field extraction (get a key in Google AI Studio) |
-| `GEMINI_MODEL` | Model name if the default is not available to your project |
-| `PUBLIC_BASE_URL` | Address placed inside QR codes, for example an HTTPS tunnel URL |
-Then run `docker compose up --build` again. Never commit `.env`.
+| `SUPABASE_URL` | Supabase project URL (defaults to pre-configured instance) |
+| `SUPABASE_PUBLISHABLE_KEY` | Public publishable key for Edge Function storage |
+| `SARVAM_API_KEY` | Cloud speech-to-text (`saaras:v4`) and text-to-speech (`bulbul:v3`) |
+| `GEMINI_API_KEY` | Structured field extraction (`gemini-3.5-flash-lite`) |
+| `PUBLIC_BASE_URL` | Public origin placed inside QR codes (e.g. Vercel URL or tunnel) |
+| `DATA_DIR` | Local disk fallback folder (`./data`) when Supabase is disabled |
 
-## How it works
-1. Record up to 30 seconds -> transcript (Sarvam, or browser, or typed).
-2. Transcript -> fields with confidence (Gemini, or local rules).
-3. The app asks only about missing or unclear fields, reads everything back, and lets you correct one field.
-4. A card with a QR code and a downloadable PNG is created.
-5. An employer opens the card link, enters a phone number and the on-screen OTP code, records 5 to 20 seconds, and confirms. The reference appears on the card, labelled "Phone verified".
+---
 
-## Notes and limits
-- The microphone needs HTTPS or `localhost`. To record on a phone, use an HTTPS tunnel and set `PUBLIC_BASE_URL`.
-- Sarvam's real-time endpoint accepts audio up to 30 seconds, so the intro is limited to 30 seconds in this prototype.
-- The OTP is shown on screen on purpose (no SMS in the prototype). "Phone verified" proves a unique phone number, not real work history.
-- Employer phone numbers are stored only as salted hashes. Intro audio is never stored. Data is kept in a Docker volume (`thyword-data`).
+## Privacy & Safety
 
-## Project layout
-`app/` pages and API routes · `components/` UI · `lib/` logic and providers · `docs/` product and technical documents · `skills/` build instructions for AI coding agents · `data/` runtime storage (not committed).
+- Worker intro audio is **never stored**; only past employer voice references are kept.
+- Employer phone numbers are stored strictly as SHA-256 hashes and are never revealed to viewers.
+- Simulated on-screen OTP ensures verification without third-party SMS dependencies.
 
-## Stack
-Node.js 26 · Next.js 16.4.6 · React 19.3.1 · qrcode 1.5.4 · optional Sarvam (`saaras:v4`, `bulbul:v3`) and Gemini (`gemini-3.5-flash-lite`).
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack) & React 19
+- **Backend / Storage**: Supabase (Postgres, Storage, Deno Edge Functions) + Local JSON/fs fallback
+- **Voice & AI**: Sarvam AI (Indian STT/TTS), Google Gemini, Web Speech API
+- **Visuals**: OGL (WebGL GradientMesh), Lucide/SVG Icons, QR Code generation, HTML5 Canvas card renderer
