@@ -1,7 +1,6 @@
 # ThyWord
 
-> **Voice-first digital identity and verified spoken references for India's 400M+ informal workforce.**  
-> Built for the Scaler x Wispr Flow Voice-First Hackathon.
+> **Voice-first digital identity, 5-star ratings, and phone-verified spoken references for India's informal workforce.**
 
 [![Live Production](https://img.shields.io/badge/Live_App-thyword--chi.vercel.app-blue?style=for-the-badge&logo=vercel)](https://thyword-chi.vercel.app)
 [![Docker Ready](https://img.shields.io/badge/Docker-Zero--Config-2496ED?style=for-the-badge&logo=docker)](https://github.com/Shyamyemuka/ThyWord)
@@ -19,8 +18,8 @@ India's informal and gig economy comprises domestic workers, drivers, cooks, plu
 **ThyWord** bridges this gap as a **direct tool, not an intermediary**:
 - **30-Second Voice Intake:** Workers speak in their native tongue (**Hindi, Telugu, Tamil, Kannada, or English**).
 - **Multimodal AI Pipeline:** Speech is transcribed with Sarvam AI, structured via Google Gemini, and verified through a voice readback.
-- **Instant Digital Visiting Card:** Creates a bilingual card with a scannable QR code and downloadable WhatsApp-ready PNG.
-- **Verified Audio References:** Past employers scan the card, verify via phone OTP, and record authentic voice testimonials. Zero middleman, zero commissions.
+- **Instant Digital Visiting Card:** Creates a bilingual card with a scannable QR code, downloadable WhatsApp-ready PNG, and one-tap share link.
+- **Verified Audio References & 5-Star Ratings:** Past employers scan the card, verify via phone OTP, select a 1.0–5.0 half-star rating, and record authentic voice testimonials. Zero middleman, zero commissions.
 
 ---
 
@@ -88,11 +87,11 @@ flowchart TD
 
 ---
 
-## Instant Judge Evaluation
+## Getting Started
 
 ### Live Production Deployment
-Experience the full application deployed on Vercel:  
-🔗 **[https://thyword-chi.vercel.app](https://thyword-chi.vercel.app)**
+Experience the live application deployed on Vercel:  
+**[https://thyword-chi.vercel.app](https://thyword-chi.vercel.app)**
 
 ### Option 1: Docker (Single Command)
 Run the application locally in an isolated container. Pre-configured with shared cloud storage:
@@ -116,7 +115,7 @@ npm run dev
 
 | Layer | Technologies |
 |---|---|
-| **Frontend Framework** | Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS |
+| **Frontend Framework** | Next.js 16 (App Router, Turbopack), React 19, Custom CSS (Light & Dark Modes), Framer Motion, Lucide Icons |
 | **Speech & Audio** | Sarvam AI (`saaras:v4` STT, `bulbul:v3` TTS), Web Audio API, MediaRecorder |
 | **AI Extraction Agent** | Google Gemini (`gemini-3.5-flash-lite`), Structured Schema Extraction |
 | **Backend & Edge** | Supabase Edge Functions (Deno Runtime), Next.js Server API Routes |
