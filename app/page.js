@@ -31,9 +31,6 @@ export default function LandingPage() {
                 </svg>
                 <span>Create Your Work Card</span>
               </a>
-              <a href="/create?sample=A" className="btn btn-secondary btn-lg">
-                Try a Demo
-              </a>
             </div>
 
             <div className="hero-status hero-status-centered">

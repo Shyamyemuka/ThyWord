@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import "../globals.css";
 import { MAX_INTRO_SECONDS, MIN_VOICED_SECONDS, SILENCE_STOP_SECONDS } from "../../lib/config.js";
 import { WELCOME, ERROR_MESSAGES, t, tError, tFlow } from "../../lib/i18n.js";
@@ -60,6 +60,7 @@ export default function CreatePage() {
   const [micBlocked, setMicBlocked] = useState(false);
   const [speechUnavailable, setSpeechUnavailable] = useState(false);
   const [createdCard, setCreatedCard] = useState(null);
+  const sampleRanRef = useRef(false);
 
   const activeLang = selectedLang || detectedLang || "hi-IN";
   const useSarvamStt = Boolean(config?.providers?.sarvam);
@@ -123,12 +124,13 @@ export default function CreatePage() {
       })
       .catch(() => {});
 
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !sampleRanRef.current) {
       const params = new URLSearchParams(window.location.search);
       const sampleId = params.get("sample");
       if (sampleId) {
         const match = SAMPLES.find((s) => s.id.toLowerCase() === sampleId.toLowerCase());
         if (match) {
+          sampleRanRef.current = true;
           setSelectedLang(match.languageCode);
           setDetectedLang(match.languageCode);
           setTranscript(match.text);
@@ -136,7 +138,8 @@ export default function CreatePage() {
         }
       }
     }
-  }, [runExtraction]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleRecordComplete = async ({ blob, durationS, transcript: browserTranscript }) => {
     setState("transcribing");
