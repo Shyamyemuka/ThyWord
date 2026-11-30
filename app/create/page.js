@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import "../globals.css";
 import { MAX_INTRO_SECONDS, MIN_VOICED_SECONDS, SILENCE_STOP_SECONDS } from "../../lib/config.js";
-import { WELCOME, ERROR_MESSAGES, t } from "../../lib/i18n.js";
+import { WELCOME, ERROR_MESSAGES, t, tError, tFlow } from "../../lib/i18n.js";
 import { hasSpeechRecognition, speakWithFallback } from "../../lib/speech-browser.js";
 import Navbar from "../../components/Navbar.js";
 import StepBar from "../../components/StepBar.js";
@@ -83,7 +83,9 @@ export default function CreatePage() {
       });
       const data = await res.json();
       if (!data.ok) {
-        setErrorMsg("Could not extract details from that sentence. Please try speaking again.");
+        const msg = tError("could_not_extract", lang || activeLang);
+        setErrorMsg(msg);
+        speak(msg);
         setState("idle");
         return;
       }
@@ -99,10 +101,12 @@ export default function CreatePage() {
         setState("readback");
       }
     } catch {
-      setErrorMsg(ERROR_MESSAGES.offline);
+      const msg = tError("offline", lang || activeLang);
+      setErrorMsg(msg);
+      speak(msg);
       setState("idle");
     }
-  }, []);
+  }, [activeLang, speak]);
 
   useEffect(() => {
     fetch("/api/config")
@@ -169,16 +173,15 @@ export default function CreatePage() {
     if (!finalTranscript.trim()) {
       // Audio was captured, but no transcript was produced (common offline / without Sarvam key)
       if (durationS >= MIN_VOICED_SECONDS) {
-        setErrorMsg(
-          useSarvamStt
-            ? "Could not transcribe that recording. Please speak clearly or type what you said below."
-            : "We heard your voice, but browser speech-to-text returned no words (Sarvam key not set). Try speaking again or type your sentence below."
-        );
+        const msg = tError("could_not_transcribe", activeLang);
+        setErrorMsg(msg);
+        speak(msg);
         setShowTypeBox(true);
         setState("needs_transcript");
       } else {
-        setErrorMsg(ERROR_MESSAGES.too_short);
-        speak(ERROR_MESSAGES.too_short);
+        const msg = tError("too_short", activeLang);
+        setErrorMsg(msg);
+        speak(msg);
         setState("idle");
       }
       return;
@@ -191,14 +194,16 @@ export default function CreatePage() {
   const handleRecordError = (code) => {
     if (code === "mic_blocked") {
       setMicBlocked(true);
-      setErrorMsg(ERROR_MESSAGES.mic_blocked);
-      speak(ERROR_MESSAGES.mic_blocked);
+      const msg = tError("mic_blocked", activeLang);
+      setErrorMsg(msg);
+      speak(msg);
       setShowTypeBox(true);
       setState("idle");
       return;
     }
-    setErrorMsg(ERROR_MESSAGES.too_short);
-    speak(ERROR_MESSAGES.too_short);
+    const msg = tError("too_short", activeLang);
+    setErrorMsg(msg);
+    speak(msg);
     setState("idle");
   };
 
@@ -257,10 +262,12 @@ export default function CreatePage() {
         });
       }
       setCreatedCard({ id: data.id, ...payload, cardPath: data.cardPath });
-      speak("Your card is ready.");
+      speak(tFlow("card_ready", activeLang));
       setState("done");
     } catch {
-      setErrorMsg(ERROR_MESSAGES.offline);
+      const msg = tError("offline", activeLang);
+      setErrorMsg(msg);
+      speak(msg);
       setState("readback");
     }
   };
@@ -487,8 +494,8 @@ export default function CreatePage() {
         {state === "done" && createdCard && (
           <section className="flow-stage">
             <div className="prompt-row card-panel">
-              <h2 className="panel-title">Your card is ready.</h2>
-              <button type="button" className="btn btn-small" onClick={() => speak("Your card is ready.")}>
+              <h2 className="panel-title">{tFlow("card_ready", activeLang)}</h2>
+              <button type="button" className="btn btn-small" onClick={() => speak(tFlow("card_ready", activeLang))}>
                 Replay
               </button>
             </div>

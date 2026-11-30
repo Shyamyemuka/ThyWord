@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { SKILLS_TAXONOMY, MAX_FIELD_TRIES } from "../lib/config.js";
-import { FIELD_QUESTIONS } from "../lib/i18n.js";
+import { FIELD_QUESTIONS, tFieldQuestion, tError } from "../lib/i18n.js";
 import { normalizePhone, validateCard } from "../lib/validate.js";
 import { normalizeTime } from "../lib/normalize.js";
 import Recorder from "./Recorder.js";
@@ -73,9 +73,7 @@ export function SingleFieldPrompt({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const question = lowConfidence && fieldKey === "pay" && currentValue?.amount
-    ? `Did you say ${currentValue.amount.toLocaleString("en-IN")} rupees?`
-    : FIELD_QUESTIONS[fieldKey] || `Please enter ${fieldKey}`;
+  const question = tFieldQuestion(fieldKey, languageCode, lowConfidence, currentValue);
 
   const spokenRef = useRef("");
   useEffect(() => {
@@ -103,7 +101,9 @@ export function SingleFieldPrompt({
 
       if (!spoken) {
         setTries((t) => t + 1);
-        setError("Could not hear that. Please type below.");
+        const msg = tError("could_not_hear", languageCode);
+        setError(msg);
+        onSpeak?.(msg);
         setBusy(false);
         return;
       }
@@ -157,7 +157,9 @@ export function SingleFieldPrompt({
       setError(`Heard: "${spoken}". Please type or adjust below.`);
     } catch {
       setTries((t) => t + 1);
-      setError("Could not process voice. Please type below.");
+      const msg = tError("could_not_process", languageCode);
+      setError(msg);
+      onSpeak?.(msg);
     } finally {
       setBusy(false);
     }

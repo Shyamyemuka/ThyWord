@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { buildReadback, YES_WORDS, NO_WORDS } from "../lib/i18n.js";
+import { buildReadback, YES_WORDS, NO_WORDS, tFlow } from "../lib/i18n.js";
 import { formatPay, formatTime24to12 } from "../lib/normalize.js";
 import Recorder from "./Recorder.js";
 
@@ -77,18 +77,18 @@ export default function ReadBack({
     }
     if (answer === "no") {
       setPickingWrong(true);
-      onSpeak?.("Which part is wrong?");
+      onSpeak?.(tFlow("which_part_wrong", languageCode));
       return;
     }
 
     const next = voiceTries + 1;
     setVoiceTries(next);
     if (next === 1) {
-      const msg = "Please say Yes or No, or tap a button.";
+      const msg = tFlow("say_yes_or_no", languageCode);
       setVoiceNote(msg);
       onSpeak?.(msg);
     } else {
-      setVoiceNote("Please tap Yes or No below.");
+      setVoiceNote(tFlow("tap_yes_or_no", languageCode));
     }
   };
 

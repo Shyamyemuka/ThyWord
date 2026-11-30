@@ -53,20 +53,33 @@ export default function ReferencePage({ params }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/config").then((r) => r.json()).catch(() => null),
-      fetch(`/api/cards/${id}`).then((r) => ({ status: r.status, json: r.json() })),
-    ]).then(async ([cfg, cardRes]) => {
-      if (cfg?.ok) setConfig(cfg);
-      if (cardRes.status === 404) {
-        setNotFound(true);
-      } else {
-        const d = await cardRes.json();
-        if (d.ok && d.card) setWorkerName(d.card.name);
-        else setNotFound(true);
+    let active = true;
+    async function load() {
+      try {
+        const [cfg, cardRes] = await Promise.all([
+          fetch("/api/config").then((r) => r.json()).catch(() => null),
+          fetch(`/api/cards/${id}`),
+        ]);
+        if (!active) return;
+        if (cfg?.ok) setConfig(cfg);
+        if (!cardRes || cardRes.status === 404) {
+          setNotFound(true);
+        } else {
+          const d = await cardRes.json();
+          if (!active) return;
+          if (d?.ok && d?.card) setWorkerName(d.card.name);
+          else setNotFound(true);
+        }
+      } catch {
+        if (active) setNotFound(true);
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
-    });
+    }
+    load();
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   useEffect(() => {

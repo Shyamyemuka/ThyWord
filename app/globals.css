@@ -2115,12 +2115,13 @@ html.dark .status-row.is-warn .status-value { color: #facc15; }
 
 /* Antenna */
 .antenna {
+  position: relative;
   width: 5em;
   height: 5em;
   border-radius: 50%;
-  border: 2px solid black;
+  border: 2px solid #1d0e01;
   background-color: #f27405;
-  margin-bottom: -6em;
+  margin-bottom: -5.5em;
   margin-left: 0em;
   z-index: -1;
 }
@@ -2138,59 +2139,78 @@ html.dark .status-row.is-warn .status-value { color: #facc15; }
 }
 
 .a1 {
-  position: relative;
-  top: -102%;
-  left: -130%;
-  width: 12em;
-  height: 5.5px;
-  border-radius: 50px;
-  background-color: #fff;
-  transform: rotate(-29deg);
+  position: absolute;
+  bottom: 3.4em;
+  left: 50%;
+  width: 4px;
+  height: 7.5em;
+  border-radius: 4px;
+  background-color: #334155;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(-36deg);
+  z-index: 1;
 }
 
 .a1d {
-  position: relative;
-  top: -211%;
-  left: -35%;
-  width: 0.5em;
-  height: 0.5em;
+  position: absolute;
+  left: calc(50% - 4.41em);
+  bottom: calc(3.4em + 6.07em);
+  transform: translate(-50%, 50%);
+  width: 0.65em;
+  height: 0.65em;
   border-radius: 50%;
-  border: 2px solid white;
-  background-color: #979797;
-  z-index: 99;
+  border: 2px solid #1d0e01;
+  background-color: #94a3b8;
+  z-index: 3;
 }
 
 .a2 {
-  position: relative;
-  top: -210%;
-  left: -10%;
-  width: 12em;
-  height: 4px;
-  border-radius: 50px;
-  background-color: #fff;
-  transform: rotate(-146deg);
+  position: absolute;
+  bottom: 3.4em;
+  left: 50%;
+  width: 4px;
+  height: 7.5em;
+  border-radius: 4px;
+  background-color: #334155;
+  transform-origin: bottom center;
+  transform: translateX(-50%) rotate(36deg);
+  z-index: 1;
 }
 
 .a2d {
-  position: relative;
-  top: -420%;
-  left: 80%;
-  width: 0.5em;
-  height: 0.5em;
+  position: absolute;
+  left: calc(50% + 4.41em);
+  bottom: calc(3.4em + 6.07em);
+  transform: translate(-50%, 50%);
+  width: 0.65em;
+  height: 0.65em;
   border-radius: 50%;
-  border: 2px solid white;
-  background-color: #979797;
-  z-index: 99;
+  border: 2px solid #1d0e01;
+  background-color: #94a3b8;
+  z-index: 3;
 }
 
 .a_base {
-  position: relative;
-  top: -20%;
-  left: 33%;
-  width: 1.7em;
-  height: 1.7em;
+  position: absolute;
+  left: 50%;
+  bottom: 2.8em;
+  transform: translateX(-50%);
+  width: 1.5em;
+  height: 1.5em;
   border-radius: 50%;
   background-color: #242424;
+  z-index: 2;
+}
+
+html.dark .a1,
+html.dark .a2 {
+  background-color: #e2e8f0;
+}
+
+html.dark .a1d,
+html.dark .a2d {
+  background-color: #cbd5e1;
+  border-color: #ffffff;
 }
 
 /* TV body */
