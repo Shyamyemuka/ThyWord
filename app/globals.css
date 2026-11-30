@@ -2634,3 +2634,152 @@ html.dark .siri-wave-bar {
   font-family: var(--font);
   user-select: none;
 }
+
+
+/* ============================================
+   5-Star Rating & Reviewer Summary Styles
+   ============================================ */
+
+.star-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.star-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.star-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.star-interactive-cell {
+  cursor: pointer;
+}
+
+.star-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.star-hit-left {
+  left: 0;
+}
+
+.star-hit-right {
+  right: 0;
+}
+
+.star-step-btn {
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.star-step-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--glass-bg-strong);
+}
+
+.star-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.star-value-text {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.star-max,
+.star-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.rating-picker-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+}
+
+.rating-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+
+.rating-summary-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.rating-big-number {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.rating-out-of {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rating-summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rating-summary-caption {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.ref-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ref-reviewer-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ref-reviewer-name {
+  font-size: 0.98rem;
+  color: var(--ink);
+}

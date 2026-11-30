@@ -5,10 +5,12 @@ import QRCode from "qrcode";
 import { CARD_LABELS, LANGUAGES, getLangPrefix } from "../lib/i18n.js";
 import { formatPay, formatTime24to12 } from "../lib/normalize.js";
 import { downloadCardPng, renderCardPngBlob } from "../lib/card-image.js";
+import StarRating from "./StarRating.js";
 
 export default function WorkCard({
   card,
   referenceCount = 0,
+  averageRating = null,
   publicBaseUrl = "",
   showOpenLink = false,
 }) {
@@ -145,6 +147,11 @@ export default function WorkCard({
             <img src={qrDataUrl} alt={`QR code for ${card.name}'s work card`} className="work-card-qr" />
           )}
           <div className="work-card-qr-meta">
+            {averageRating != null && referenceCount > 0 && (
+              <div style={{ marginBottom: "6px" }}>
+                <StarRating value={averageRating} size={18} reviewCount={referenceCount} />
+              </div>
+            )}
             <p className="qr-caption">Scan to hear references</p>
             <p className="ref-count">
               {referenceCount} spoken reference{referenceCount === 1 ? "" : "s"} (phone verified)

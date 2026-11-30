@@ -34,6 +34,11 @@ export default async function CardPage({ params }) {
   }
 
   const { card, references } = data;
+  const rated = references.filter((r) => typeof r.rating === "number" && r.rating >= 1);
+  const averageRating =
+    rated.length > 0
+      ? Math.round((rated.reduce((sum, r) => sum + r.rating, 0) / rated.length) * 10) / 10
+      : null;
 
   return (
     <>
@@ -42,6 +47,7 @@ export default async function CardPage({ params }) {
         <WorkCard
           card={card}
           referenceCount={references.length}
+          averageRating={averageRating}
           publicBaseUrl={publicBaseUrl}
         />
 

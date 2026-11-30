@@ -79,6 +79,11 @@ Deno.serve(async (req: Request) => {
         monthsWorkedRaw !== null && monthsWorkedRaw !== "" ? Number(monthsWorkedRaw) : null;
       const employerLocalityRaw = form.get("employerLocality");
       const employerLocality = employerLocalityRaw ? String(employerLocalityRaw).trim() : null;
+      const reviewerNameRaw = form.get("reviewerName");
+      const reviewerName = reviewerNameRaw ? String(reviewerNameRaw).trim().slice(0, 60) : "";
+      const ratingRaw = form.get("rating");
+      const parsedRating = ratingRaw !== null && ratingRaw !== "" ? Number(ratingRaw) : 5;
+      const rating = Number.isFinite(parsedRating) ? Math.min(5, Math.max(1, Math.round(parsedRating * 2) / 2)) : 5;
       const audio = form.get("audio");
 
       if (!refId || !workerId || !phoneHash || !(audio instanceof File)) {
@@ -168,6 +173,8 @@ Deno.serve(async (req: Request) => {
         duration_s: durationS,
         months_worked: monthsWorked,
         employer_locality: employerLocality,
+        reviewer_name: reviewerName,
+        rating,
         phone_hash: phoneHash,
         created_at: new Date().toISOString(),
       });
@@ -244,7 +251,7 @@ Deno.serve(async (req: Request) => {
       const { data: refs } = await supabaseAdmin
         .from("references")
         .select(
-          "id, worker_id, audio_url, transcript, language_code, duration_s, months_worked, employer_locality, created_at"
+          "id, worker_id, audio_url, transcript, language_code, duration_s, months_worked, employer_locality, reviewer_name, rating, created_at"
         )
         .eq("worker_id", id)
         .order("created_at", { ascending: false });
@@ -272,6 +279,8 @@ Deno.serve(async (req: Request) => {
         durationS: r.duration_s,
         monthsWorked: r.months_worked,
         employerLocality: r.employer_locality,
+        reviewerName: r.reviewer_name || "",
+        rating: r.rating != null ? Number(r.rating) : 5,
         createdAt: r.created_at,
       }));
 

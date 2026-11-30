@@ -32,10 +32,16 @@ create table if not exists public.references (
   duration_s integer not null default 0,
   months_worked integer,
   employer_locality text,
+  reviewer_name text not null default '',
+  rating numeric(2,1) not null default 5.0,
   phone_hash text not null,
   created_at timestamptz not null default now(),
   constraint uq_worker_phone_hash unique (worker_id, phone_hash)
 );
+
+-- Ensure new columns exist on already-provisioned databases
+alter table public.references add column if not exists reviewer_name text not null default '';
+alter table public.references add column if not exists rating numeric(2,1) not null default 5.0;
 
 -- Index for fetching references by worker
 create index if not exists idx_references_worker_id on public.references(worker_id);

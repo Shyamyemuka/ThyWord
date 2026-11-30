@@ -8,6 +8,7 @@ import { normalizePhone } from "../../../../lib/validate.js";
 import { speakWithFallback } from "../../../../lib/speech-browser.js";
 import Recorder from "../../../../components/Recorder.js";
 import FaviconLogo from "../../../../components/FaviconLogo.js";
+import StarRating from "../../../../components/StarRating.js";
 
 function extractRefHints(text) {
   let monthsWorked = "";
@@ -39,10 +40,12 @@ export default function ReferencePage({ params }) {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState("phone"); // phone | otp | recording | review | saving | saved
+  const [reviewerName, setReviewerName] = useState("");
   const [phone, setPhone] = useState("");
   const [otpId, setOtpId] = useState("");
   const [demoCode, setDemoCode] = useState("");
   const [code, setCode] = useState("");
+  const [rating, setRating] = useState(5);
 
   const [audioBlob, setAudioBlob] = useState(null);
   const [audioPreviewUrl, setAudioPreviewUrl] = useState("");
@@ -101,6 +104,14 @@ export default function ReferencePage({ params }) {
   const handleSendOtp = async (e) => {
     e.preventDefault();
     setError("");
+    if (!reviewerName.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!employerLocality.trim()) {
+      setError("Please enter your city.");
+      return;
+    }
     const norm = normalizePhone(phone);
     if (!norm) {
       setError("Enter a valid 10-digit mobile number starting 6 to 9.");
@@ -189,13 +200,16 @@ export default function ReferencePage({ params }) {
   const handleConfirm = async (e) => {
     e.preventDefault();
     setError("");
+    if (!reviewerName.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
     if (!employerLocality.trim()) {
-      setError("Which area are you in?");
-      speak("Which area are you in?");
+      setError("Please enter your city.");
       return;
     }
     if (!audioBlob) {
-      setError("Please record your voice reference first.");
+      setError("Please record your spoken review first.");
       setStep("recording");
       return;
     }
@@ -209,6 +223,8 @@ export default function ReferencePage({ params }) {
       form.append("otpId", otpId);
       form.append("code", code.trim());
       form.append("phone", phone);
+      form.append("reviewerName", reviewerName.trim());
+      form.append("rating", String(rating));
       form.append("transcript", transcript);
       form.append("languageCode", "en-IN");
       form.append("durationS", String(durationS));
@@ -310,7 +326,29 @@ export default function ReferencePage({ params }) {
       {step === "phone" && (
         <form onSubmit={handleSendOtp} className="card-panel field-form">
           <label>
-            Your phone number (10 digits)
+            Your name *
+            <input
+              type="text"
+              placeholder="e.g. Ramesh Kumar"
+              value={reviewerName}
+              onChange={(e) => setReviewerName(e.target.value)}
+              maxLength={60}
+              required
+            />
+          </label>
+          <label>
+            Your city *
+            <input
+              type="text"
+              placeholder="e.g. Hyderabad"
+              value={employerLocality}
+              onChange={(e) => setEmployerLocality(e.target.value)}
+              maxLength={60}
+              required
+            />
+          </label>
+          <label>
+            Your phone number (10 digits) *
             <input
               type="tel"
               inputMode="numeric"
@@ -320,8 +358,8 @@ export default function ReferencePage({ params }) {
               required
             />
           </label>
-          <p className="privacy-note">Your number is never shown.</p>
-          <button type="submit" className="btn btn-primary">Send code</button>
+          <p className="privacy-note">Your number is verified via code and never shown publicly.</p>
+          <button type="submit" className="btn btn-primary">Send verification code</button>
         </form>
       )}
 
@@ -353,7 +391,14 @@ export default function ReferencePage({ params }) {
 
       {step === "recording" && (
         <section className="card-panel">
-          <div className="prompt-row">
+          <div className="rating-picker-block">
+            <p className="prompt-text" style={{ marginBottom: "8px" }}>
+              Rate {workerName} (1.0 to 5.0 stars)
+            </p>
+            <StarRating value={rating} onChange={setRating} size={28} />
+          </div>
+
+          <div className="prompt-row" style={{ marginTop: "16px" }}>
             <p className="prompt-text">{promptText}</p>
             <button type="button" className="btn btn-small" onClick={() => speak(promptText)}>
               Replay
@@ -366,7 +411,7 @@ export default function ReferencePage({ params }) {
             silenceStopSeconds={SILENCE_STOP_SECONDS}
             languageCode="en-IN"
             useBrowserStt={true}
-            label="Tap to record reference"
+            label="Tap to record spoken review"
             onComplete={handleRecordComplete}
             onError={handleRecordError}
           />
@@ -375,27 +420,45 @@ export default function ReferencePage({ params }) {
 
       {step === "review" && (
         <form onSubmit={handleConfirm} className="card-panel field-form">
-          <h2 className="panel-title">Review your reference</h2>
+          <h2 className="panel-title">Review your rating &amp; spoken reference</h2>
           {audioPreviewUrl && <audio controls src={audioPreviewUrl} className="ref-audio" />}
 
+          <div className="rating-picker-block">
+            <span className="field-label">Your rating *</span>
+            <StarRating value={rating} onChange={setRating} size={26} />
+          </div>
+
           <label>
-            Transcript (optional, editable)
+            Your name *
+            <input
+              type="text"
+              value={reviewerName}
+              onChange={(e) => setReviewerName(e.target.value)}
+              placeholder="e.g. Ramesh Kumar"
+              maxLength={60}
+              required
+            />
+          </label>
+
+          <label>
+            Your city *
+            <input
+              type="text"
+              value={employerLocality}
+              onChange={(e) => setEmployerLocality(e.target.value)}
+              placeholder="e.g. Hyderabad"
+              maxLength={60}
+              required
+            />
+          </label>
+
+          <label>
+            Spoken review transcript (optional, editable)
             <textarea
               rows={3}
               value={transcript}
               onChange={(e) => setTranscript(e.target.value)}
               placeholder="What you said..."
-            />
-          </label>
-
-          <label>
-            Your area *
-            <input
-              type="text"
-              value={employerLocality}
-              onChange={(e) => setEmployerLocality(e.target.value)}
-              placeholder="e.g. Indiranagar"
-              required
             />
           </label>
 

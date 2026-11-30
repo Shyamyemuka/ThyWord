@@ -25,6 +25,9 @@ export async function POST(request, { params }) {
     const durationS = Number(form.get("durationS"));
     const monthsWorkedRaw = form.get("monthsWorked");
     const employerLocality = form.get("employerLocality");
+    const reviewerName = form.get("reviewerName");
+    const ratingRaw = form.get("rating");
+    const rating = ratingRaw !== null && ratingRaw !== "" ? Number(ratingRaw) : 5;
 
     // 1. Check card exists & retrieve worker details
     const cardData = await getWorkerCard(id);
@@ -103,7 +106,9 @@ export async function POST(request, { params }) {
 
     // 5. Validate reference metadata fields
     const { valid, errors } = validateReference({
+      reviewerName,
       employerLocality,
+      rating,
       durationS,
       monthsWorked: monthsWorkedRaw,
     });
@@ -157,6 +162,8 @@ export async function POST(request, { params }) {
       durationS,
       monthsWorked: monthsWorkedRaw,
       employerLocality,
+      reviewerName,
+      rating,
     });
 
     // Delete completed OTP session
