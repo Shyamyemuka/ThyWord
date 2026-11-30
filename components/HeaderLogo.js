@@ -2,7 +2,7 @@ export default function HeaderLogo({ className = "nav-header-logo", ...props }) 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 2048 924"
+      viewBox="195 70 1650 800"
       className={className}
       role="img"
       aria-label="ThyWord"

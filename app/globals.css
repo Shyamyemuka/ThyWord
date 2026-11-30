@@ -1002,9 +1002,9 @@ html.dark .svg-cutout {
 }
 
 .nav-header-logo {
-  height: 38px;
+  height: 42px;
   width: auto;
-  max-width: 140px;
+  max-width: 180px;
   display: block;
   object-fit: contain;
 }
@@ -2081,4 +2081,381 @@ html.dark .status-row.is-warn .status-value { color: #facc15; }
   .landing-section { padding: 40px 16px; }
   .section-heading { font-size: 1.35rem; }
   .floating-crowd { height: 220px; min-height: 180px; }
+}
+
+
+/* ============================================
+   Retro TV / Radio 404 Error Component Styles
+   ============================================ */
+
+@keyframes b {
+  100% {
+    background-position: 50% 0, 60% 50%;
+  }
+}
+
+.main_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  min-height: 440px;
+  padding: 40px 20px;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+/* Antenna */
+.antenna {
+  width: 5em;
+  height: 5em;
+  border-radius: 50%;
+  border: 2px solid black;
+  background-color: #f27405;
+  margin-bottom: -6em;
+  margin-left: 0em;
+  z-index: -1;
+}
+
+.antenna_shadow {
+  position: absolute;
+  background-color: transparent;
+  width: 50px;
+  height: 56px;
+  margin-left: 1.68em;
+  border-radius: 45px;
+  transform: rotate(140deg);
+  border: 4px solid transparent;
+  box-shadow: inset 0px 16px #a85103, -5px 16px #a85103;
+}
+
+.a1 {
+  position: relative;
+  top: -102%;
+  left: -130%;
+  width: 12em;
+  height: 5.5px;
+  border-radius: 50px;
+  background-color: #fff;
+  transform: rotate(-29deg);
+}
+
+.a1d {
+  position: relative;
+  top: -211%;
+  left: -35%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: #979797;
+  z-index: 99;
+}
+
+.a2 {
+  position: relative;
+  top: -210%;
+  left: -10%;
+  width: 12em;
+  height: 4px;
+  border-radius: 50px;
+  background-color: #fff;
+  transform: rotate(-146deg);
+}
+
+.a2d {
+  position: relative;
+  top: -420%;
+  left: 80%;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  border: 2px solid white;
+  background-color: #979797;
+  z-index: 99;
+}
+
+.a_base {
+  position: relative;
+  top: -20%;
+  left: 33%;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background-color: #242424;
+}
+
+/* TV body */
+.tv {
+  width: 17em;
+  height: 9em;
+  margin-top: 3em;
+  border-radius: 15px;
+  background-color: #d36604;
+  display: flex;
+  justify-content: center;
+  border: 2px solid #1d0e01;
+  box-shadow: inset 0.2em 0.2em #e69635;
+  position: relative;
+}
+
+.cruve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+
+.curve_svg {
+  position: absolute;
+  margin-top: 0.25em;
+  margin-left: 0.25em;
+  height: 12px;
+  width: 12px;
+}
+
+.display_div {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  border-radius: 15px;
+  box-shadow: 3.5px 3.5px 0px #e69635;
+}
+
+.screen_out {
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+}
+
+.screen_out1 {
+  width: 11em;
+  height: 7.75em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.screen {
+  width: 13em;
+  height: 7.85em;
+  font-family: monospace;
+  border: 2px solid #1d0e01;
+  background: repeating-radial-gradient(#000 0 0.0001%, #303030 0 0.0002%) 50% 0/2500px 2500px,
+    repeating-conic-gradient(#000 0 0.0001%, #303030 0 0.0002%) 60% 60%/2500px 2500px;
+  background-blend-mode: difference;
+  animation: b 0.2s infinite alternate;
+  border-radius: 10px;
+  z-index: 99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #252525;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+
+.screenM {
+  display: none;
+}
+
+.notfound_text {
+  background-color: rgba(227, 227, 227, 0.9);
+  padding-left: 0.3em;
+  padding-right: 0.3em;
+  font-size: 0.75em;
+  color: #252525;
+  letter-spacing: 0;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.lines {
+  display: flex;
+  column-gap: 0.1em;
+  align-self: flex-end;
+  padding: 0 0 0.5em 0.4em;
+}
+
+.line1,
+.line2,
+.line3 {
+  width: 2px;
+  height: 0.5em;
+  background-color: #1d0e01;
+  border-radius: 25px 25px 0px 0px;
+  margin-top: 0.5em;
+}
+
+.buttons_div {
+  width: 4.25em;
+  align-self: center;
+  height: 8em;
+  background-color: #e69635;
+  border: 2px solid #1d0e01;
+  padding: 0.6em;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: inset 0.2em 0.2em #d36604;
+  margin-left: 0.5em;
+}
+
+.b1 {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background-color: #7f5934;
+  border: 2px solid black;
+  box-shadow: inset 0.2em 0.2em #533d27, -1px -1px 0px white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.b1 div {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.b2 {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 50%;
+  background-color: #7f5934;
+  border: 2px solid black;
+  box-shadow: inset 0.2em 0.2em #533d27, -1px -1px 0px white;
+  margin-top: 0.4em;
+}
+
+.speakers {
+  display: flex;
+  flex-direction: column;
+  row-gap: 0.5em;
+  padding: 0.3em;
+  border-radius: 5px;
+  background-color: #7f5934;
+  border: 1px solid #1d0e01;
+  box-shadow: inset 0.2em 0.2em #533d27, -1px -1px 0px white;
+  margin-top: 0.4em;
+}
+
+.g1 {
+  display: flex;
+  column-gap: 0.25em;
+}
+
+.g11,
+.g12,
+.g13 {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.g {
+  width: 100%;
+  height: 2px;
+  background-color: #1d0e01;
+}
+
+/* TV legs */
+.bottom {
+  width: 100%;
+  height: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8.7em;
+}
+
+.base1 {
+  height: 1em;
+  width: 2em;
+  border: 2px solid #1d0e01;
+  background-color: #4d4d4d;
+  margin-top: -0.15em;
+  z-index: -1;
+  border-radius: 0 0 10px 0;
+  transform: rotate(-35deg);
+}
+
+.base2 {
+  height: 1em;
+  width: 2em;
+  border: 2px solid #1d0e01;
+  background-color: #4d4d4d;
+  margin-top: -0.15em;
+  z-index: -1;
+  border-radius: 0 0 0 10px;
+  transform: rotate(35deg);
+}
+
+.base3 {
+  display: none;
+}
+
+/* 404 Text behind the radio */
+.text_404 {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: space-between;
+  width: 32em;
+  max-width: 96vw;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.text_4041,
+.text_4042,
+.text_4043 {
+  font-size: clamp(7.5rem, 18vw, 13rem);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-family: var(--font);
+  color: var(--ink);
+  opacity: 0.88;
+  text-shadow: 0 12px 36px rgba(15, 23, 42, 0.16);
+}
+
+.text_4041 {
+  transform: translateX(-0.3em);
+}
+
+.text_4042 {
+  transform: translateY(-0.45em);
+  opacity: 0.72;
+}
+
+.text_4043 {
+  transform: translateX(0.3em);
+}
+
+html.dark .text_4041,
+html.dark .text_4042,
+html.dark .text_4043 {
+  color: #FFFFFF;
+  opacity: 0.92;
+  text-shadow: 0 0 45px rgba(255, 255, 255, 0.28);
 }

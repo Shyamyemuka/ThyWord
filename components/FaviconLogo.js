@@ -2,7 +2,7 @@ export default function FaviconLogo({ className = "brand-favicon-logo", ...props
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 963 963"
+      viewBox="70 55 815 815"
       className={className}
       role="img"
       aria-label="ThyWord"
