@@ -230,21 +230,19 @@ export function SingleFieldPrompt({
         </button>
       </div>
 
-      {tries < MAX_FIELD_TRIES && (
-        <div className="field-voice-box">
-          <Recorder
-            compact
-            maxSeconds={12}
-            minVoicedSeconds={1}
-            silenceStopSeconds={2}
-            languageCode={languageCode}
-            useBrowserStt={true}
-            label={busy ? "Checking..." : "Answer by voice"}
-            onComplete={handleVoiceAnswer}
-            onError={() => setTries((t) => t + 1)}
-          />
-        </div>
-      )}
+      <div className="field-voice-box">
+        <Recorder
+          compact
+          maxSeconds={12}
+          minVoicedSeconds={1}
+          silenceStopSeconds={2}
+          languageCode={languageCode}
+          useBrowserStt={true}
+          label={busy ? "Checking..." : "Answer by voice"}
+          onComplete={handleVoiceAnswer}
+          onError={() => setTries((t) => t + 1)}
+        />
+      </div>
 
       <form onSubmit={handleSubmit} className="field-form">
         {fieldKey === "skills" ? (
