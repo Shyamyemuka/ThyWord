@@ -23,6 +23,9 @@ export default function WorkCard({
 
   useEffect(() => {
     let base = (publicBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")).trim();
+    if (!base || base.includes("localhost") || base.includes("127.0.0.1")) {
+      base = "https://thyword-chi.vercel.app";
+    }
     if (base.endsWith("/")) base = base.slice(0, -1);
     const url = `${base}/c/${card.id}`;
     setCardUrl(url);

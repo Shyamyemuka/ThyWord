@@ -11,7 +11,10 @@ export const dynamic = "force-dynamic";
 
 export default async function CardPage({ params }) {
   const { id } = await params;
-  const publicBaseUrl = process.env.PUBLIC_BASE_URL || "";
+  const rawBase = (process.env.PUBLIC_BASE_URL || "").trim();
+  const publicBaseUrl = (rawBase && !rawBase.includes("localhost") && !rawBase.includes("127.0.0.1"))
+    ? rawBase
+    : "https://thyword-chi.vercel.app";
 
   // Unified dual adapter: queries Supabase or local fallback cleanly
   const data = await getWorkerCard(id);
