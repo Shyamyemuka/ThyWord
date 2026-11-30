@@ -31,14 +31,19 @@ export function VoiceChat({
   const [internalListening, setInternalListening] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [internalDuration, setInternalDuration] = useState(0);
-  const [waveformData, setWaveformData] = useState<number[]>(Array(28).fill(0));
+  const [waveformData, setWaveformData] = useState<number[]>(Array(24).fill(4));
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const levelRef = useRef(level);
+
+  useEffect(() => {
+    levelRef.current = level;
+  }, [level]);
 
   const isControlled = typeof controlledRecording === "boolean";
   const isListening = isControlled ? controlledRecording : internalListening;
   const duration = typeof controlledSeconds === "number" ? controlledSeconds : internalDuration;
 
-  // Waveform visualization reacting to real or simulated voice
+  // Waveform visualization reacting to voice activity
   useEffect(() => {
     if (isListening) {
       intervalRef.current = setInterval(() => {
@@ -46,25 +51,26 @@ export function VoiceChat({
           setInternalDuration((prev) => prev + 1);
         }
 
-        const baseMultiplier = level > 0 ? Math.max(0.3, level * 1.5) : 0.6;
-        const newWaveform = Array(28)
+        const currentLevel = levelRef.current;
+        const boost = currentLevel > 0.02 ? Math.min(1, 0.35 + currentLevel * 1.6) : 0.45;
+        const newWaveform = Array(24)
           .fill(0)
           .map((_, i) => {
-            const centerDistance = Math.abs(i - 14) / 14;
+            const centerDistance = Math.abs(i - 11.5) / 11.5;
             const curve = 1 - centerDistance * 0.45;
-            const rand = Math.random() * 0.5 + 0.5;
-            return Math.min(100, Math.max(12, rand * 80 * baseMultiplier * curve));
+            const rand = Math.random() * 0.65 + 0.35;
+            return Math.min(36, Math.max(5, Math.round(rand * 36 * boost * curve)));
           });
         setWaveformData(newWaveform);
 
-        const currentVol = level > 0 ? level * 100 : Math.random() * 70;
+        const currentVol = currentLevel > 0 ? currentLevel * 100 : Math.random() * 60;
         onVolumeChange?.(currentVol);
       }, 90);
     } else {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
-      setWaveformData(Array(28).fill(8));
+      setWaveformData(Array(24).fill(4));
     }
 
     return () => {
@@ -72,7 +78,7 @@ export function VoiceChat({
         clearInterval(intervalRef.current);
       }
     };
-  }, [isListening, level, isControlled, onVolumeChange]);
+  }, [isListening, isControlled, onVolumeChange]);
 
   // Demo mode sequence if enabled
   useEffect(() => {
@@ -137,17 +143,14 @@ export function VoiceChat({
   };
 
   return (
-    <div className={cn("siri-voice-chat-wrapper flex flex-col items-center justify-center relative w-full", className)}>
-      <div className="relative z-10 flex flex-col items-center">
-        {/* Main Mic Button */}
-        <div className="relative flex items-center justify-center">
+    <div className={cn("siri-voice-chat-wrapper", className)}>
+      <div className="siri-voice-stack">
+        {/* 1. Circle with the mic in the center */}
+        <div className="siri-mic-stage">
           <motion.button
             type="button"
             onClick={handleToggleListening}
-            className={cn(
-              "siri-mic-circle relative w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer",
-              isListening ? "is-active" : ""
-            )}
+            className={cn("siri-mic-circle", isListening ? "is-active" : "")}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             aria-label={isListening ? "Stop recording" : "Tap to speak"}
@@ -159,41 +162,33 @@ export function VoiceChat({
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
+                  className="siri-mic-icon-wrap"
                 >
-                  <Loader2 className="w-10 h-10 animate-spin text-current" />
-                </motion.div>
-              ) : isListening ? (
-                <motion.div
-                  key="listening"
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  className="flex items-center justify-center"
-                >
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-sm bg-current" />
+                  <Loader2 size={38} strokeWidth={2.2} className="siri-spin" />
                 </motion.div>
               ) : (
                 <motion.div
-                  key="idle"
+                  key={isListening ? "listening" : "idle"}
                   initial={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.85 }}
+                  className="siri-mic-icon-wrap"
                 >
-                  <Mic className="w-10 h-10 sm:w-11 sm:h-11 text-current" strokeWidth={2.2} />
+                  <Mic size={38} strokeWidth={2.1} />
                 </motion.div>
               )}
             </AnimatePresence>
           </motion.button>
 
-          {/* Pulse ring strictly contained around the circular border without diffuse page glow */}
+          {/* Strictly circular pulse ring around the 96px button */}
           <AnimatePresence>
             {isListening && (
               <motion.div
-                className="siri-pulse-ring pointer-events-none"
+                className="siri-pulse-ring"
                 initial={{ scale: 1, opacity: 0.7 }}
-                animate={{ scale: 1.35, opacity: 0 }}
+                animate={{ scale: 1.38, opacity: 0 }}
                 transition={{
-                  duration: 1.6,
+                  duration: 1.5,
                   repeat: Infinity,
                   ease: "easeOut",
                 }}
@@ -202,15 +197,20 @@ export function VoiceChat({
           </AnimatePresence>
         </div>
 
-        {/* Shaky Waveform Visualizer */}
-        <div className="siri-waveform flex items-center justify-center space-x-1 h-12 mt-5" aria-hidden="true">
+        {/* 2. Below the circle: Tap to finish recording / Tap the mic and speak */}
+        <div className="siri-action-label">
+          {isListening ? "Tap to finish recording" : "Tap the mic and speak"}
+        </div>
+
+        {/* 3. Below that: The waves */}
+        <div className="siri-waveform" aria-hidden="true">
           {waveformData.map((height, index) => (
             <motion.div
               key={index}
               className="siri-wave-bar"
               animate={{
-                height: `${Math.max(4, Math.round(height * 0.42))}px`,
-                opacity: isListening ? 0.95 : 0.28,
+                height: `${height}px`,
+                opacity: isListening ? 0.92 : 0.28,
               }}
               transition={{
                 duration: 0.09,
@@ -220,20 +220,9 @@ export function VoiceChat({
           ))}
         </div>
 
-        {/* Status text & timer */}
-        <div className="siri-status-text text-center mt-2">
-          {isListening ? (
-            <p className="text-sm font-semibold tracking-wide" style={{ color: "var(--ink)" }}>
-              Listening... {formatTime(duration)} / {formatTime(maxSeconds)}
-              <span className="block text-xs font-normal mt-0.5" style={{ color: "var(--muted)" }}>
-                Tap to finish recording
-              </span>
-            </p>
-          ) : (
-            <p className="text-sm font-medium" style={{ color: "var(--muted)" }}>
-              Tap the mic and speak
-            </p>
-          )}
+        {/* 4. Below that: Listening status & timer */}
+        <div className="siri-listening-status">
+          {isListening ? `Listening... ${formatTime(duration)} / ${formatTime(maxSeconds)}` : ""}
         </div>
       </div>
     </div>

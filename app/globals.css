@@ -2465,10 +2465,39 @@ html.dark .text_4043 {
    Siri Voice Chat Mic Component Styles
    ============================================ */
 
+.recorder-siri-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 .siri-voice-chat-wrapper {
   margin: 1.5rem auto 1rem auto;
-  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+}
+
+.siri-voice-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.siri-mic-stage {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
 }
 
 .siri-mic-circle {
@@ -2484,6 +2513,7 @@ html.dark .text_4043 {
   justify-content: center;
   position: relative;
   z-index: 2;
+  cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -2493,7 +2523,23 @@ html.dark .text_4043 {
 
 .siri-mic-circle.is-active {
   border-color: var(--blue, #06416e);
-  box-shadow: 0 0 0 5px rgba(6, 65, 110, 0.14), 0 8px 30px rgba(6, 65, 110, 0.18);
+  box-shadow: 0 0 0 4px rgba(6, 65, 110, 0.14), 0 6px 24px rgba(6, 65, 110, 0.18);
+}
+
+.siri-mic-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
+@keyframes siriSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.siri-spin {
+  animation: siriSpin 1s linear infinite;
 }
 
 html.dark .siri-mic-circle {
@@ -2509,15 +2555,16 @@ html.dark .siri-mic-circle:hover {
 
 html.dark .siri-mic-circle.is-active {
   border-color: #FFFFFF;
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.20), 0 8px 32px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.20), 0 8px 28px rgba(255, 255, 255, 0.22);
 }
 
-/* Strictly circular pulse ring without diffuse rectangular blur */
+/* Strictly circular pulse ring around the 96px button */
 .siri-pulse-ring {
   position: absolute;
-  inset: -6px;
+  inset: -4px;
   border-radius: 9999px;
   border: 2px solid rgba(6, 65, 110, 0.45);
+  pointer-events: none;
   z-index: 1;
 }
 
@@ -2525,13 +2572,24 @@ html.dark .siri-pulse-ring {
   border: 2px solid rgba(255, 255, 255, 0.55);
 }
 
-/* Shaky Waveform Visualizer */
+/* 2. Action label right below the mic circle */
+.siri-action-label {
+  margin-top: 14px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-family: var(--font);
+  user-select: none;
+}
+
+/* 3. Shaky Waveform Visualizer below the label */
 .siri-waveform {
+  margin-top: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  height: 38px;
+  gap: 5px;
+  height: 40px;
 }
 
 .siri-wave-bar {
@@ -2545,7 +2603,14 @@ html.dark .siri-wave-bar {
   background-color: #FFFFFF;
 }
 
-.siri-status-text {
+/* 4. Listening status & timer at the bottom */
+.siri-listening-status {
+  margin-top: 10px;
+  min-height: 22px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
   font-family: var(--font);
   user-select: none;
 }
