@@ -1,3 +1,4 @@
+// @ts-nocheck
 // supabase/functions/thyword-store/index.ts
 // Locked-down Supabase Edge Function for ThyWord shared storage.
 // Runs with Supabase's built-in SUPABASE_SERVICE_ROLE_KEY inside Supabase infrastructure,
