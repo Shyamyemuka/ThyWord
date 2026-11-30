@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { buildReadback, YES_WORDS, NO_WORDS } from "../lib/i18n.js";
 import { formatPay, formatTime24to12 } from "../lib/normalize.js";
 import Recorder from "./Recorder.js";
@@ -44,8 +44,12 @@ export default function ReadBack({
   const [voiceNote, setVoiceNote] = useState("");
   const sentence = buildReadback(fields, languageCode);
 
+  const spokenRef = useRef("");
   useEffect(() => {
-    onSpeak?.(sentence);
+    if (sentence && spokenRef.current !== sentence) {
+      spokenRef.current = sentence;
+      onSpeak?.(sentence);
+    }
   }, [sentence, onSpeak]);
 
   const spacedPhone = fields.phone ? String(fields.phone).split("").join(" ") : "";

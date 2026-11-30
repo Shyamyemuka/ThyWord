@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { SKILLS_TAXONOMY, MAX_FIELD_TRIES } from "../lib/config.js";
 import { FIELD_QUESTIONS } from "../lib/i18n.js";
 import { normalizePhone, validateCard } from "../lib/validate.js";
@@ -77,8 +77,12 @@ export function SingleFieldPrompt({
     ? `Did you say ${currentValue.amount.toLocaleString("en-IN")} rupees?`
     : FIELD_QUESTIONS[fieldKey] || `Please enter ${fieldKey}`;
 
+  const spokenRef = useRef("");
   useEffect(() => {
-    onSpeak?.(question);
+    if (question && spokenRef.current !== question) {
+      spokenRef.current = question;
+      onSpeak?.(question);
+    }
   }, [question, onSpeak]);
 
   const handleVoiceAnswer = async ({ blob, transcript: browserText }) => {
