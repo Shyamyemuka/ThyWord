@@ -3,6 +3,7 @@
 import "./globals.css";
 import Navbar from "../components/Navbar.js";
 import FloatingCrowd from "../components/FloatingCrowd.js";
+import MyCardsStrip from "../components/MyCardsStrip.js";
 
 export default function LandingPage() {
   return (
@@ -38,6 +39,8 @@ export default function LandingPage() {
             <div className="hero-status hero-status-centered">
               <a href="/status" className="status-link">System status &rarr;</a>
             </div>
+
+            <MyCardsStrip />
           </div>
 
           {/* Floating people visible immediately at the bottom of the opening hero */}

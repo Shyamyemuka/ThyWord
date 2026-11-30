@@ -22,7 +22,8 @@ export default function WorkCard({
   const langLabel = LANGUAGES[card.languageCode]?.label || "English";
 
   useEffect(() => {
-    const base = publicBaseUrl || (typeof window !== "undefined" ? window.location.origin : "");
+    let base = (publicBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")).trim();
+    if (base.endsWith("/")) base = base.slice(0, -1);
     const url = `${base}/c/${card.id}`;
     setCardUrl(url);
     QRCode.toDataURL(url, { width: 512, margin: 1 })

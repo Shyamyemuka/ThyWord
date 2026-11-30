@@ -328,7 +328,7 @@ export default function ReferencePage({ params }) {
             minVoicedSeconds={config?.limits?.minReferenceSeconds || MIN_REFERENCE_SECONDS}
             silenceStopSeconds={SILENCE_STOP_SECONDS}
             languageCode="en-IN"
-            useBrowserStt={!useSarvamStt}
+            useBrowserStt={true}
             label="Tap to record reference"
             onComplete={handleRecordComplete}
             onError={handleRecordError}

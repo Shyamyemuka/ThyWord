@@ -232,7 +232,7 @@ export function SingleFieldPrompt({
             minVoicedSeconds={1}
             silenceStopSeconds={2}
             languageCode={languageCode}
-            useBrowserStt={!useSarvamStt}
+            useBrowserStt={true}
             label={busy ? "Checking..." : "Answer by voice"}
             onComplete={handleVoiceAnswer}
             onError={() => setTries((t) => t + 1)}

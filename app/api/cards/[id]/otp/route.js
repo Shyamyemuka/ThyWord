@@ -1,12 +1,13 @@
 // app/api/cards/[id]/otp/route.js
 import { NextResponse } from "next/server";
-import { readOnly, genId } from "../../../../../lib/store.js";
+import { getWorkerCard, genId } from "../../../../../lib/store.js";
 import { normalizePhone } from "../../../../../lib/validate.js";
-import { OTP_LENGTH, OTP_TTL_SECONDS, OTP_MAX_WRONG } from "../../../../../lib/config.js";
+import { OTP_LENGTH, OTP_TTL_SECONDS } from "../../../../../lib/config.js";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// In-memory OTP store (prototype only — no persistence needed)
+// In-memory OTP store (strictly for employer references — never for card deletion)
 if (!globalThis.__otpStore) globalThis.__otpStore = new Map();
 
 function generateCode() {
@@ -31,11 +32,20 @@ export async function POST(request, { params }) {
       );
     }
 
-    const cardExists = readOnly((db) => !!db.cards[id]);
-    if (!cardExists) {
+    const cardData = await getWorkerCard(id);
+    if (!cardData || !cardData.card) {
       return NextResponse.json(
         { ok: false, error: "not_found", message: "Card not found" },
         { status: 404 }
+      );
+    }
+
+    // Block self-references immediately at OTP request stage
+    const workerPhone = normalizePhone(cardData.card.phone);
+    if (workerPhone && workerPhone === phone) {
+      return NextResponse.json(
+        { ok: false, error: "self_reference", message: "You cannot add a reference to your own card." },
+        { status: 400 }
       );
     }
 

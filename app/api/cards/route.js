@@ -1,8 +1,9 @@
 // app/api/cards/route.js
 import { NextResponse } from "next/server";
-import { withDB, genId, genToken } from "../../../lib/store.js";
-import { validateCard, normalizePhone } from "../../../lib/validate.js";
+import { genId, genOwnerToken, createWorkerCard } from "../../../lib/store.js";
+import { validateCard } from "../../../lib/validate.js";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
@@ -18,11 +19,10 @@ export async function POST(request) {
     }
 
     const id = genId();
-    const deleteToken = genToken();
+    const ownerToken = genOwnerToken(); // 32 cryptographically random bytes (hex)
 
     const card = {
       id,
-      deleteToken,
       name: body.name.trim(),
       skills: body.skills,
       experienceYears: body.experienceYears,
@@ -39,15 +39,35 @@ export async function POST(request) {
       createdAt: new Date().toISOString(),
     };
 
-    await withDB((db) => {
-      db.cards[id] = card;
-    });
+    // Stored via dual-mode storage adapter (hashes token with SHA-256 into owner_token_hash)
+    await createWorkerCard(card, ownerToken);
 
+    // Return the raw ownerToken ONCE in creation JSON alongside the created worker
     return NextResponse.json(
-      { ok: true, id, deleteToken, cardPath: `/c/${id}` },
+      {
+        ok: true,
+        id,
+        ownerToken,
+        deleteToken: ownerToken, // for backwards compatibility
+        cardPath: `/c/${id}`,
+        worker: {
+          id: card.id,
+          name: card.name,
+          skills: card.skills,
+          experienceYears: card.experienceYears,
+          area: card.area,
+          availability: card.availability,
+          pay: card.pay,
+          phone: card.phone,
+          languageCode: card.languageCode,
+          transcript: card.transcript,
+          createdAt: card.createdAt,
+        },
+      },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[POST /api/cards error]", err);
     return NextResponse.json(
       { ok: false, error: "server_error", message: "Could not create card" },
       { status: 500 }

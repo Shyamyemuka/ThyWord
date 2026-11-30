@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { existsSync, readFileSync } from "node:fs";
 import { audioPath } from "../../../../lib/store.js";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MIME_MAP = {

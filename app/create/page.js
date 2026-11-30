@@ -13,6 +13,7 @@ import Recorder from "../../components/Recorder.js";
 import { SingleFieldPrompt, FullTypedForm } from "../../components/FieldEditor.js";
 import ReadBack from "../../components/ReadBack.js";
 import WorkCard from "../../components/WorkCard.js";
+import { saveOwnedCard } from "../../lib/ownedCards.js";
 
 const SAMPLES = [
   {
@@ -241,8 +242,14 @@ export default function CreatePage() {
         setState("readback");
         return;
       }
-      if (typeof window !== "undefined" && data.deleteToken) {
-        localStorage.setItem(`thyword_delete_${data.id}`, data.deleteToken);
+      const ownerToken = data.ownerToken || data.deleteToken;
+      if (typeof window !== "undefined" && ownerToken) {
+        saveOwnedCard({
+          id: data.id,
+          name: payload.name,
+          ownerToken,
+          createdAt: new Date().toISOString(),
+        });
       }
       setCreatedCard({ id: data.id, ...payload, cardPath: data.cardPath });
       speak("Your card is ready.");
@@ -313,7 +320,7 @@ export default function CreatePage() {
               minVoicedSeconds={config?.limits?.minVoicedSeconds || MIN_VOICED_SECONDS}
               silenceStopSeconds={SILENCE_STOP_SECONDS}
               languageCode={selectedLang || "en-IN"}
-              useBrowserStt={!useSarvamStt}
+              useBrowserStt={true}
               label="Tap the mic and speak"
               onStart={() => {
                 setState("recording");

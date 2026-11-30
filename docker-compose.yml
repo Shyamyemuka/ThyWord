@@ -13,6 +13,8 @@ services:
       - "GEMINI_API_KEY=${GEMINI_API_KEY:-}"
       - "GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}"
       - "PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}"
+      - "SUPABASE_URL=${SUPABASE_URL:-https://yqjrvboxfvxkhabmjatu.supabase.co}"
+      - "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY:-sb_publishable_AuuZVasa35j89rcHaYEPPg_dSmL4YYk}"
       - "DATA_DIR=/app/data"
     volumes:
       - thyword-data:/app/data

@@ -120,7 +120,7 @@ export default function ReadBack({
                 minVoicedSeconds={0.5}
                 silenceStopSeconds={2}
                 languageCode={languageCode}
-                useBrowserStt={!useSarvamStt}
+                useBrowserStt={true}
                 label="Answer Yes or No by voice"
                 onComplete={handleVoiceAnswer}
                 onError={() => setVoiceTries((t) => t + 1)}
