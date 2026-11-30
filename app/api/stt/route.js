@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { stt } from "../../../lib/providers/sarvam.js";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
@@ -20,6 +21,7 @@ export async function POST(request) {
     });
 
     if (!result.ok) {
+      console.warn("[STT provider failed]", result.error);
       const status = result.error === "key_not_set" ? 501 : 502;
       return NextResponse.json({ ok: false, error: result.error }, { status });
     }
@@ -30,7 +32,8 @@ export async function POST(request) {
       transcript: result.transcript,
       languageCode: result.languageCode,
     });
-  } catch {
+  } catch (err) {
+    console.error("[STT route exception]", err);
     return NextResponse.json({ ok: false, error: "server_error", message: "Speech to text failed" }, { status: 500 });
   }
 }

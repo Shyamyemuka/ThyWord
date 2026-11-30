@@ -142,8 +142,10 @@ export default function CreatePage() {
 
     if (useSarvamStt) {
       try {
+        const cleanType = (blob.type || "audio/webm").split(";")[0].trim() || "audio/webm";
+        const cleanBlob = new Blob([blob], { type: cleanType });
         const form = new FormData();
-        form.append("file", blob, "intro.webm");
+        form.append("file", cleanBlob, "intro.webm");
         form.append("languageCode", selectedLang || "unknown");
         const res = await fetch("/api/stt", { method: "POST", body: form });
         if (res.ok) {
@@ -155,8 +157,11 @@ export default function CreatePage() {
               setDetectedLang(lang);
             }
           }
+        } else {
+          console.warn("[STT fetch failed]", res.status, await res.text().catch(() => ""));
         }
-      } catch {
+      } catch (err) {
+        console.warn("[STT exception]", err);
         // Fall back to browser transcript if any
       }
     }

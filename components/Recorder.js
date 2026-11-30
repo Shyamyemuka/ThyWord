@@ -143,7 +143,9 @@ export default function Recorder({
       const elapsedS = Math.round((performance.now() - statsRef.current.startTime) / 1000);
       const voicedS = statsRef.current.voicedMs / 1000;
       const peakRms = statsRef.current.peakRms;
-      const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mimeType || "audio/webm" });
+      const rawMime = recorder.mimeType || mimeType || "audio/webm";
+      const cleanMime = rawMime.split(";")[0].trim() || "audio/webm";
+      const blob = new Blob(chunksRef.current, { type: cleanMime });
       const transcript = statsRef.current.transcript;
 
       cleanup();

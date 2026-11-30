@@ -140,8 +140,10 @@ export default function ReferencePage({ params }) {
     let finalTranscript = browserTranscript || "";
     if (useSarvamStt) {
       try {
+        const cleanType = (blob.type || "audio/webm").split(";")[0].trim() || "audio/webm";
+        const cleanBlob = new Blob([blob], { type: cleanType });
         const form = new FormData();
-        form.append("file", blob, "reference.webm");
+        form.append("file", cleanBlob, "reference.webm");
         form.append("languageCode", "unknown");
         const r = await fetch("/api/stt", { method: "POST", body: form });
         if (r.ok) {
@@ -186,8 +188,10 @@ export default function ReferencePage({ params }) {
 
     setStep("saving");
     try {
+      const cleanType = (audioBlob.type || "audio/webm").split(";")[0].trim() || "audio/webm";
+      const cleanAudio = new Blob([audioBlob], { type: cleanType });
       const form = new FormData();
-      form.append("audio", audioBlob, "reference.webm");
+      form.append("audio", cleanAudio, "reference.webm");
       form.append("otpId", otpId);
       form.append("code", code.trim());
       form.append("phone", phone);
