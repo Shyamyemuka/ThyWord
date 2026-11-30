@@ -93,7 +93,7 @@ function hexToRgb(hex) {
   return [r, g, b];
 }
 
-const LIGHT_COLORS = ["#ffffff", "#e2e8f0", "#cbd5e1"];
+const LIGHT_COLORS = ["#f1f5f9", "#cbd5e1", "#94a3b8"];
 const DARK_COLORS = ["#000000", "#16161b", "#2a2a33"];
 
 export function GradientMesh({
