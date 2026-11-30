@@ -36,9 +36,8 @@ export default function ReferencePage({ params }) {
 
   const [config, setConfig] = useState(null);
   const [workerName, setWorkerName] = useState("");
-  const [cardLang, setCardLang] = useState("en-IN");
-  const [reviewLangMode, setReviewLangMode] = useState("both"); // "card" | "both" | "en"
-  const [customLang, setCustomLang] = useState("en-IN"); // used when cardLang is en-IN
+  const [selectedLang, setSelectedLang] = useState("en-IN");
+  const [bilingual, setBilingual] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -76,9 +75,8 @@ export default function ReferencePage({ params }) {
           if (d?.ok && d?.card) {
             setWorkerName(d.card.name);
             const cLang = d.card.languageCode || "en-IN";
-            setCardLang(cLang);
-            setCustomLang(cLang);
-            setReviewLangMode(getLangPrefix(cLang) !== "en" ? "both" : "en");
+            setSelectedLang(cLang);
+            setBilingual(getLangPrefix(cLang) !== "en");
           } else {
             setNotFound(true);
           }
@@ -101,29 +99,21 @@ export default function ReferencePage({ params }) {
     };
   }, [audioPreviewUrl]);
 
-  const cardIsNonEnglish = getLangPrefix(cardLang) !== "en";
-  const cardLangLabel = LANGUAGES[cardLang]?.label || "Regional";
+  const isNonEnglish = getLangPrefix(selectedLang) !== "en";
+  const activeSpeechLang = selectedLang || "en-IN";
 
-  // Active speech & STT language
-  const activeSpeechLang = cardIsNonEnglish
-    ? (reviewLangMode === "en" ? "en-IN" : cardLang)
-    : customLang;
-
-  // Bilingual / localized text helper
+  // Bilingual / localized text helper across all 5 languages
   const bi = useCallback(
     (key, vars = {}) => {
-      if (cardIsNonEnglish) {
-        if (reviewLangMode === "both") {
-          const native = tRef(key, cardLang, vars);
-          const en = tRef(key, "en-IN", vars);
-          if (native === en) return en;
-          return `${native} · ${en}`;
-        }
-        return tRef(key, reviewLangMode === "en" ? "en-IN" : cardLang, vars);
+      if (isNonEnglish && bilingual) {
+        const native = tRef(key, selectedLang, vars);
+        const en = tRef(key, "en-IN", vars);
+        if (native === en) return en;
+        return `${native} · ${en}`;
       }
-      return tRef(key, customLang, vars);
+      return tRef(key, selectedLang, vars);
     },
-    [cardIsNonEnglish, reviewLangMode, cardLang, customLang]
+    [isNonEnglish, bilingual, selectedLang]
   );
 
   const useSarvamStt = Boolean(config?.providers?.sarvam);
@@ -360,43 +350,27 @@ export default function ReferencePage({ params }) {
         <p className="ref-for-name">{bi("header_for", { name: workerName })}</p>
       </header>
 
-      {/* Language Toggle for Reviewer */}
+      {/* Language Toggle supporting all 5 languages irrespective of cardholder's language */}
       <div className="lang-tiles" role="group" aria-label="Choose review language" style={{ marginBottom: "18px" }}>
-        {cardIsNonEnglish ? (
-          <>
-            <button
-              type="button"
-              className={`lang-tile ${reviewLangMode === "card" ? "is-selected" : ""}`}
-              onClick={() => setReviewLangMode("card")}
-            >
-              {cardLangLabel}
-            </button>
-            <button
-              type="button"
-              className={`lang-tile ${reviewLangMode === "both" ? "is-selected" : ""}`}
-              onClick={() => setReviewLangMode("both")}
-            >
-              {cardLangLabel} + English
-            </button>
-            <button
-              type="button"
-              className={`lang-tile ${reviewLangMode === "en" ? "is-selected" : ""}`}
-              onClick={() => setReviewLangMode("en")}
-            >
-              English
-            </button>
-          </>
-        ) : (
-          Object.values(LANGUAGES).map((l) => (
-            <button
-              key={l.code}
-              type="button"
-              className={`lang-tile ${customLang === l.code ? "is-selected" : ""}`}
-              onClick={() => setCustomLang(l.code)}
-            >
-              {l.label}
-            </button>
-          ))
+        {Object.values(LANGUAGES).map((l) => (
+          <button
+            key={l.code}
+            type="button"
+            className={`lang-tile ${selectedLang === l.code ? "is-selected" : ""}`}
+            onClick={() => setSelectedLang(l.code)}
+          >
+            {l.label}
+          </button>
+        ))}
+        {isNonEnglish && (
+          <button
+            type="button"
+            className={`lang-tile ${bilingual ? "is-selected" : ""}`}
+            onClick={() => setBilingual((b) => !b)}
+            title="Show English alongside selected language"
+          >
+            + English
+          </button>
         )}
       </div>
 
