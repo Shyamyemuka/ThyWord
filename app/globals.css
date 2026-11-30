@@ -1077,6 +1077,161 @@ html.dark .gradient-mesh-backdrop {
   text-decoration: none;
 }
 
+/* --- Nav Dropdown for Created Cards --- */
+.nav-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-link-dropdown {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--glass-border);
+  font-family: inherit;
+}
+
+.nav-dropdown-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-cards-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  line-height: 1;
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 280px;
+  background: var(--header-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--header-border);
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.16);
+  padding: 10px;
+  z-index: 250;
+  animation: dropdownFadeIn 0.15s ease-out;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes dropdownFadeIn {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.nav-dropdown-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-dropdown-title {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.nav-dropdown-subtitle {
+  font-size: 0.725rem;
+  color: var(--muted);
+}
+
+.nav-dropdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  background: var(--glass-bg);
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.nav-dropdown-item:hover {
+  background: var(--card-bg);
+  border-color: var(--border);
+  text-decoration: none;
+  transform: translateX(2px);
+}
+
+.nav-dropdown-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-dropdown-item-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.nav-dropdown-item-meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.nav-dropdown-item-cta {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.nav-dropdown-footer {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-dropdown-create-btn {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 0.775rem;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-dropdown-create-btn:hover {
+  color: var(--ink);
+  background: var(--glass-bg);
+  text-decoration: none;
+}
+
 /* ============================================
    Landing page — full width, hero + floating crowd above the fold
    ============================================ */
@@ -1097,7 +1252,7 @@ html.dark .gradient-mesh-backdrop {
   max-width: 100%;
   margin: 0;
   min-height: calc(100vh - 64px);
-  padding: 44px 28px 250px;
+  padding: 40px 24px 220px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1465,9 +1620,9 @@ html.dark .gradient-mesh-backdrop {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 36vh;
-  min-height: 220px;
-  max-height: 340px;
+  height: 38vh;
+  min-height: 250px;
+  max-height: 360px;
   pointer-events: none;
   overflow: hidden;
   z-index: 2;
