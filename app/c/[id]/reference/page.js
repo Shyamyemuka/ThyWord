@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, use } from "react";
 import "../../../globals.css";
 import { MAX_REFERENCE_SECONDS, MIN_REFERENCE_SECONDS, SILENCE_STOP_SECONDS } from "../../../../lib/config.js";
-import { ERROR_MESSAGES } from "../../../../lib/i18n.js";
+import { ERROR_MESSAGES, LANGUAGES, getLangPrefix, tError, tRef } from "../../../../lib/i18n.js";
 import { normalizePhone } from "../../../../lib/validate.js";
 import { speakWithFallback } from "../../../../lib/speech-browser.js";
 import Recorder from "../../../../components/Recorder.js";
@@ -36,6 +36,9 @@ export default function ReferencePage({ params }) {
 
   const [config, setConfig] = useState(null);
   const [workerName, setWorkerName] = useState("");
+  const [cardLang, setCardLang] = useState("en-IN");
+  const [reviewLangMode, setReviewLangMode] = useState("both"); // "card" | "both" | "en"
+  const [customLang, setCustomLang] = useState("en-IN"); // used when cardLang is en-IN
   const [notFound, setNotFound] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -70,8 +73,15 @@ export default function ReferencePage({ params }) {
         } else {
           const d = await cardRes.json();
           if (!active) return;
-          if (d?.ok && d?.card) setWorkerName(d.card.name);
-          else setNotFound(true);
+          if (d?.ok && d?.card) {
+            setWorkerName(d.card.name);
+            const cLang = d.card.languageCode || "en-IN";
+            setCardLang(cLang);
+            setCustomLang(cLang);
+            setReviewLangMode(getLangPrefix(cLang) !== "en" ? "both" : "en");
+          } else {
+            setNotFound(true);
+          }
         }
       } catch {
         if (active) setNotFound(true);
@@ -91,30 +101,62 @@ export default function ReferencePage({ params }) {
     };
   }, [audioPreviewUrl]);
 
+  const cardIsNonEnglish = getLangPrefix(cardLang) !== "en";
+  const cardLangLabel = LANGUAGES[cardLang]?.label || "Regional";
+
+  // Active speech & STT language
+  const activeSpeechLang = cardIsNonEnglish
+    ? (reviewLangMode === "en" ? "en-IN" : cardLang)
+    : customLang;
+
+  // Bilingual / localized text helper
+  const bi = useCallback(
+    (key, vars = {}) => {
+      if (cardIsNonEnglish) {
+        if (reviewLangMode === "both") {
+          const native = tRef(key, cardLang, vars);
+          const en = tRef(key, "en-IN", vars);
+          if (native === en) return en;
+          return `${native} · ${en}`;
+        }
+        return tRef(key, reviewLangMode === "en" ? "en-IN" : cardLang, vars);
+      }
+      return tRef(key, customLang, vars);
+    },
+    [cardIsNonEnglish, reviewLangMode, cardLang, customLang]
+  );
+
   const useSarvamStt = Boolean(config?.providers?.sarvam);
-  const promptText = `Tell us your area, how long ${workerName || "this worker"} worked for you, and whether you recommend them.`;
+  const promptTextSpeech = tRef("spoken_prompt", activeSpeechLang, { name: workerName || "this worker" });
+  const promptTextDisplay = bi("spoken_prompt", { name: workerName || "this worker" });
 
   const speak = useCallback(
     (txt) => {
-      speakWithFallback(txt, "en-IN", { useSarvam: Boolean(config?.providers?.sarvam) });
+      speakWithFallback(txt, activeSpeechLang, { useSarvam: Boolean(config?.providers?.sarvam) });
     },
-    [config]
+    [activeSpeechLang, config]
   );
 
   const handleSendOtp = async (e) => {
     e.preventDefault();
     setError("");
     if (!reviewerName.trim()) {
-      setError("Please enter your name.");
+      const msg = bi("err_enter_name");
+      setError(msg);
+      speak(tRef("err_enter_name", activeSpeechLang));
       return;
     }
     if (!employerLocality.trim()) {
-      setError("Please enter your city.");
+      const msg = bi("err_enter_city");
+      setError(msg);
+      speak(tRef("err_enter_city", activeSpeechLang));
       return;
     }
     const norm = normalizePhone(phone);
     if (!norm) {
-      setError("Enter a valid 10-digit mobile number starting 6 to 9.");
+      const msg = bi("err_invalid_phone");
+      setError(msg);
+      speak(tRef("err_invalid_phone", activeSpeechLang));
       return;
     }
     try {
@@ -134,7 +176,9 @@ export default function ReferencePage({ params }) {
       setCode("");
       setStep("otp");
     } catch {
-      setError(ERROR_MESSAGES.offline);
+      const msg = tError("offline", activeSpeechLang);
+      setError(msg);
+      speak(msg);
     }
   };
 
@@ -142,18 +186,18 @@ export default function ReferencePage({ params }) {
     e.preventDefault();
     setError("");
     if (!/^\d{4}$/.test(code.trim())) {
-      setError("Enter the 4-digit code.");
+      setError(bi("enter_code"));
       return;
     }
     setStep("recording");
-    speak(promptText);
+    speak(promptTextSpeech);
   };
 
   const handleRecordComplete = async ({ blob, durationS: dur, transcript: browserTranscript }) => {
     setError("");
     if (dur < (config?.limits?.minReferenceSeconds || MIN_REFERENCE_SECONDS)) {
-      setError(ERROR_MESSAGES.ref_too_short);
-      speak(ERROR_MESSAGES.ref_too_short);
+      setError(bi("err_ref_too_short"));
+      speak(tRef("err_ref_too_short", activeSpeechLang));
       return;
     }
 
@@ -169,7 +213,7 @@ export default function ReferencePage({ params }) {
         const cleanBlob = new Blob([blob], { type: cleanType });
         const form = new FormData();
         form.append("file", cleanBlob, "reference.webm");
-        form.append("languageCode", "unknown");
+        form.append("languageCode", activeSpeechLang || "unknown");
         const r = await fetch("/api/stt", { method: "POST", body: form });
         if (r.ok) {
           const j = await r.json();
@@ -189,11 +233,12 @@ export default function ReferencePage({ params }) {
 
   const handleRecordError = (errCode) => {
     if (errCode === "mic_blocked") {
-      setError(ERROR_MESSAGES.mic_blocked);
-      speak(ERROR_MESSAGES.mic_blocked);
+      const msg = tError("mic_blocked", activeSpeechLang);
+      setError(msg);
+      speak(msg);
     } else {
-      setError(ERROR_MESSAGES.ref_too_short);
-      speak(ERROR_MESSAGES.ref_too_short);
+      setError(bi("err_ref_too_short"));
+      speak(tRef("err_ref_too_short", activeSpeechLang));
     }
   };
 
@@ -201,15 +246,14 @@ export default function ReferencePage({ params }) {
     e.preventDefault();
     setError("");
     if (!reviewerName.trim()) {
-      setError("Please enter your name.");
+      setError(bi("err_enter_name"));
       return;
     }
     if (!employerLocality.trim()) {
-      setError("Please enter your city.");
+      setError(bi("err_enter_city"));
       return;
     }
     if (!audioBlob) {
-      setError("Please record your spoken review first.");
       setStep("recording");
       return;
     }
@@ -226,7 +270,7 @@ export default function ReferencePage({ params }) {
       form.append("reviewerName", reviewerName.trim());
       form.append("rating", String(rating));
       form.append("transcript", transcript);
-      form.append("languageCode", "en-IN");
+      form.append("languageCode", activeSpeechLang);
       form.append("durationS", String(durationS));
       if (monthsWorked !== "") form.append("monthsWorked", String(monthsWorked));
       form.append("employerLocality", employerLocality.trim());
@@ -242,12 +286,12 @@ export default function ReferencePage({ params }) {
         return;
       }
       if (res.status === 409 && data.error === "duplicate") {
-        setError(ERROR_MESSAGES.duplicate_ref);
+        setError(bi("err_duplicate_ref"));
         setStep("review");
         return;
       }
       if (res.status === 429 && data.error === "otp_locked") {
-        setError(ERROR_MESSAGES.otp_locked);
+        setError(bi("err_otp_locked"));
         setOtpId("");
         setDemoCode("");
         setCode("");
@@ -255,14 +299,16 @@ export default function ReferencePage({ params }) {
         return;
       }
       if (data.error === "otp_invalid") {
-        setError(ERROR_MESSAGES.otp_wrong);
+        setError(bi("err_otp_wrong"));
         setStep("otp");
         return;
       }
       setError(data.message || "Could not save reference.");
       setStep("review");
     } catch {
-      setError(ERROR_MESSAGES.offline);
+      const msg = tError("offline", activeSpeechLang);
+      setError(msg);
+      speak(msg);
       setStep("review");
     }
   };
@@ -311,8 +357,48 @@ export default function ReferencePage({ params }) {
             <span>ThyWord</span>
           </a>
         </h1>
-        <p className="ref-for-name">Add a spoken reference for <strong>{workerName}</strong></p>
+        <p className="ref-for-name">{bi("header_for", { name: workerName })}</p>
       </header>
+
+      {/* Language Toggle for Reviewer */}
+      <div className="lang-tiles" role="group" aria-label="Choose review language" style={{ marginBottom: "18px" }}>
+        {cardIsNonEnglish ? (
+          <>
+            <button
+              type="button"
+              className={`lang-tile ${reviewLangMode === "card" ? "is-selected" : ""}`}
+              onClick={() => setReviewLangMode("card")}
+            >
+              {cardLangLabel}
+            </button>
+            <button
+              type="button"
+              className={`lang-tile ${reviewLangMode === "both" ? "is-selected" : ""}`}
+              onClick={() => setReviewLangMode("both")}
+            >
+              {cardLangLabel} + English
+            </button>
+            <button
+              type="button"
+              className={`lang-tile ${reviewLangMode === "en" ? "is-selected" : ""}`}
+              onClick={() => setReviewLangMode("en")}
+            >
+              English
+            </button>
+          </>
+        ) : (
+          Object.values(LANGUAGES).map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              className={`lang-tile ${customLang === l.code ? "is-selected" : ""}`}
+              onClick={() => setCustomLang(l.code)}
+            >
+              {l.label}
+            </button>
+          ))
+        )}
+      </div>
 
       {error && (
         <div className="alert-box" role="alert">
@@ -326,7 +412,7 @@ export default function ReferencePage({ params }) {
       {step === "phone" && (
         <form onSubmit={handleSendOtp} className="card-panel field-form">
           <label>
-            Your name *
+            {bi("your_name")} *
             <input
               type="text"
               placeholder="e.g. Ramesh Kumar"
@@ -337,7 +423,7 @@ export default function ReferencePage({ params }) {
             />
           </label>
           <label>
-            Your city *
+            {bi("your_city")} *
             <input
               type="text"
               placeholder="e.g. Hyderabad"
@@ -348,7 +434,7 @@ export default function ReferencePage({ params }) {
             />
           </label>
           <label>
-            Your phone number (10 digits) *
+            {bi("your_phone")} *
             <input
               type="tel"
               inputMode="numeric"
@@ -358,8 +444,8 @@ export default function ReferencePage({ params }) {
               required
             />
           </label>
-          <p className="privacy-note">Your number is verified via code and never shown publicly.</p>
-          <button type="submit" className="btn btn-primary">Send verification code</button>
+          <p className="privacy-note">{bi("privacy_note")}</p>
+          <button type="submit" className="btn btn-primary">{bi("send_code")}</button>
         </form>
       )}
 
@@ -369,7 +455,7 @@ export default function ReferencePage({ params }) {
             Your code is <strong>{demoCode}</strong> (demo: a real SMS in production)
           </div>
           <label>
-            Enter 4-digit code
+            {bi("enter_code")}
             <input
               type="text"
               inputMode="numeric"
@@ -381,9 +467,9 @@ export default function ReferencePage({ params }) {
             />
           </label>
           <div className="btn-row">
-            <button type="submit" className="btn btn-primary">Continue</button>
+            <button type="submit" className="btn btn-primary">{bi("continue_btn")}</button>
             <button type="button" className="btn btn-secondary" onClick={() => setStep("phone")}>
-              Change number
+              {bi("change_number")}
             </button>
           </div>
         </form>
@@ -393,25 +479,25 @@ export default function ReferencePage({ params }) {
         <section className="card-panel">
           <div className="rating-picker-block">
             <p className="prompt-text" style={{ marginBottom: "8px" }}>
-              Rate {workerName} (1.0 to 5.0 stars)
+              {bi("rate_worker", { name: workerName })}
             </p>
             <StarRating value={rating} onChange={setRating} size={28} />
           </div>
 
           <div className="prompt-row" style={{ marginTop: "16px" }}>
-            <p className="prompt-text">{promptText}</p>
-            <button type="button" className="btn btn-small" onClick={() => speak(promptText)}>
+            <p className="prompt-text">{promptTextDisplay}</p>
+            <button type="button" className="btn btn-small" onClick={() => speak(promptTextSpeech)}>
               Replay
             </button>
           </div>
-          <p className="privacy-note">Speak for 5 to 20 seconds.</p>
+          <p className="privacy-note">{bi("speak_hint")}</p>
           <Recorder
             maxSeconds={config?.limits?.maxReferenceSeconds || MAX_REFERENCE_SECONDS}
             minVoicedSeconds={config?.limits?.minReferenceSeconds || MIN_REFERENCE_SECONDS}
             silenceStopSeconds={SILENCE_STOP_SECONDS}
-            languageCode="en-IN"
+            languageCode={activeSpeechLang}
             useBrowserStt={true}
-            label="Tap to record spoken review"
+            label={bi("tap_to_record")}
             onComplete={handleRecordComplete}
             onError={handleRecordError}
           />
@@ -420,16 +506,16 @@ export default function ReferencePage({ params }) {
 
       {step === "review" && (
         <form onSubmit={handleConfirm} className="card-panel field-form">
-          <h2 className="panel-title">Review your rating &amp; spoken reference</h2>
+          <h2 className="panel-title">{bi("review_title")}</h2>
           {audioPreviewUrl && <audio controls src={audioPreviewUrl} className="ref-audio" />}
 
           <div className="rating-picker-block">
-            <span className="field-label">Your rating *</span>
+            <span className="field-label">{bi("rate_worker", { name: workerName })} *</span>
             <StarRating value={rating} onChange={setRating} size={26} />
           </div>
 
           <label>
-            Your name *
+            {bi("your_name")} *
             <input
               type="text"
               value={reviewerName}
@@ -441,7 +527,7 @@ export default function ReferencePage({ params }) {
           </label>
 
           <label>
-            Your city *
+            {bi("your_city")} *
             <input
               type="text"
               value={employerLocality}
@@ -453,7 +539,7 @@ export default function ReferencePage({ params }) {
           </label>
 
           <label>
-            Spoken review transcript (optional, editable)
+            Transcript (optional, editable)
             <textarea
               rows={3}
               value={transcript}
@@ -475,9 +561,9 @@ export default function ReferencePage({ params }) {
           </label>
 
           <div className="btn-row">
-            <button type="submit" className="btn btn-primary">Confirm and save</button>
+            <button type="submit" className="btn btn-primary">{bi("confirm_save")}</button>
             <button type="button" className="btn btn-secondary" onClick={() => setStep("recording")}>
-              Re-record
+              {bi("re_record")}
             </button>
           </div>
         </form>
@@ -486,15 +572,17 @@ export default function ReferencePage({ params }) {
       {step === "saving" && (
         <section className="status-stage card-panel">
           <div className="spinner" aria-hidden="true" />
-          <p className="status-text">Saving reference</p>
+          <p className="status-text">{bi("saving")}</p>
         </section>
       )}
 
       {step === "saved" && (
         <section className="card-panel">
-          <h2 className="panel-title">Saved. Thank you.</h2>
-          <p>Your phone-verified reference is now on {workerName}&apos;s card.</p>
-          <a href={`/c/${id}`} className="btn btn-primary">Back to card</a>
+          <h2 className="panel-title">{bi("saved_title")}</h2>
+          <p>{bi("saved_desc", { name: workerName })}</p>
+          <a href={`/c/${id}`} className="btn btn-primary" style={{ marginTop: "12px", display: "inline-block" }}>
+            {bi("back_to_card", { name: workerName })}
+          </a>
         </section>
       )}
     </main>
