@@ -982,6 +982,40 @@ html.dark .gradient-mesh-backdrop {
   align-items: center;
 }
 
+/* Adaptive Logo Styles */
+.svg-bg {
+  fill: none;
+}
+.svg-ink {
+  fill: var(--ink);
+  transition: fill 0.2s ease;
+}
+.svg-cutout {
+  fill: var(--bg);
+  transition: fill 0.2s ease;
+}
+html.dark .svg-ink {
+  fill: #FFFFFF !important;
+}
+html.dark .svg-cutout {
+  fill: #000000 !important;
+}
+
+.nav-header-logo {
+  height: 38px;
+  width: auto;
+  max-width: 140px;
+  display: block;
+  object-fit: contain;
+}
+
+.brand-favicon-logo {
+  height: 32px;
+  width: 32px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .nav-brand {
   display: inline-flex;
   align-items: center;

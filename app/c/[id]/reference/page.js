@@ -7,6 +7,7 @@ import { ERROR_MESSAGES } from "../../../../lib/i18n.js";
 import { normalizePhone } from "../../../../lib/validate.js";
 import { speakWithFallback } from "../../../../lib/speech-browser.js";
 import Recorder from "../../../../components/Recorder.js";
+import FaviconLogo from "../../../../components/FaviconLogo.js";
 
 function extractRefHints(text) {
   let monthsWorked = "";
@@ -240,7 +241,14 @@ export default function ReferencePage({ params }) {
   if (loading) {
     return (
       <main className="page-shell">
-        <header className="app-header"><h1 className="brand-title"><a href="/">ThyWord</a></h1></header>
+        <header className="app-header">
+          <h1 className="brand-title">
+            <a href="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <FaviconLogo className="brand-favicon-logo" />
+              <span>ThyWord</span>
+            </a>
+          </h1>
+        </header>
         <p>Loading...</p>
       </main>
     );
@@ -249,7 +257,14 @@ export default function ReferencePage({ params }) {
   if (notFound) {
     return (
       <main className="page-shell">
-        <header className="app-header"><h1 className="brand-title"><a href="/">ThyWord</a></h1></header>
+        <header className="app-header">
+          <h1 className="brand-title">
+            <a href="/" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <FaviconLogo className="brand-favicon-logo" />
+              <span>ThyWord</span>
+            </a>
+          </h1>
+        </header>
         <section className="card-panel">
           <h2 className="panel-title">{ERROR_MESSAGES.not_found}</h2>
           <a href="/" className="btn btn-primary">Go to home page</a>
@@ -261,7 +276,12 @@ export default function ReferencePage({ params }) {
   return (
     <main className="page-shell">
       <header className="app-header">
-        <h1 className="brand-title"><a href={`/c/${id}`}>ThyWord</a></h1>
+        <h1 className="brand-title">
+          <a href={`/c/${id}`} style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            <FaviconLogo className="brand-favicon-logo" />
+            <span>ThyWord</span>
+          </a>
+        </h1>
         <p className="ref-for-name">Add a spoken reference for <strong>{workerName}</strong></p>
       </header>
 

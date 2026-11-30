@@ -3,6 +3,7 @@
 import "./globals.css";
 import Navbar from "../components/Navbar.js";
 import FloatingCrowd from "../components/FloatingCrowd.js";
+import FaviconLogo from "../components/FaviconLogo.js";
 
 export default function LandingPage() {
   return (
@@ -281,7 +282,11 @@ export default function LandingPage() {
 
         {/* ===== Footer ===== */}
         <footer className="landing-footer">
-          <p><strong>ThyWord</strong> &mdash; Voice-first work cards for India&apos;s local workforce.</p>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", marginBottom: "8px" }}>
+            <FaviconLogo className="brand-favicon-logo" style={{ width: "24px", height: "24px" }} />
+            <strong>ThyWord</strong>
+          </div>
+          <p>Voice-first work cards for India&apos;s local workforce.</p>
           <p style={{ marginTop: "8px" }}>
             <a href="/create">Create a card</a> &middot; <a href="/status">System status</a>
           </p>
