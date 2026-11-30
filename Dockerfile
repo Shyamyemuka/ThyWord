@@ -1,5 +1,5 @@
-# ThyWord prototype image. Node.js 26 (Active LTS). If this tag cannot be pulled, change 26 to 24.
-FROM node:26-alpine
+# ThyWord prototype image. Node.js 22 (Active LTS).
+FROM node:22-alpine
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 ENV NODE_ENV=production
