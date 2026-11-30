@@ -8,6 +8,7 @@ import {
   SILENCE_RMS,
 } from "../lib/config.js";
 import { hasSpeechRecognition, startBrowserRecognition } from "../lib/speech-browser.js";
+import VoiceChat from "./ui/ia-siri-chat.jsx";
 
 function pickMimeType() {
   if (typeof MediaRecorder === "undefined") return "";
@@ -236,15 +237,30 @@ export default function Recorder({
     }, 250);
   };
 
+  if (!compact) {
+    return (
+      <div className="recorder-siri-container w-full flex flex-col items-center justify-center">
+        <VoiceChat
+          recording={recording}
+          level={level}
+          seconds={seconds}
+          maxSeconds={maxSeconds}
+          onStart={startRecording}
+          onStop={stopRecording}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className={`recorder ${compact ? "recorder-compact" : ""}`}>
+    <div className={`recorder recorder-compact`}>
       <button
         type="button"
-        className={`mic-btn ${recording ? "is-recording" : ""} ${compact ? "mic-btn-compact" : ""}`}
+        className={`mic-btn ${recording ? "is-recording" : ""} mic-btn-compact`}
         onClick={startRecording}
         aria-label={recording ? "Stop recording" : label}
       >
-        <svg viewBox="0 0 24 24" width={compact ? 28 : 44} height={compact ? 28 : 44} fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width={28} height={28} fill="currentColor" aria-hidden="true">
           {recording ? (
             <rect x="6" y="6" width="12" height="12" rx="2" />
           ) : (
